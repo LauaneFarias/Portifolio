@@ -1,0 +1,62 @@
+.logo {
+  --logo-face: var(--color-cobalt);
+  --logo-edge: #071449;
+  position: fixed;
+  z-index: 230;
+  top: max(14px, calc(var(--u) * 24));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max(30px, calc(var(--u) * 39));
+  height: max(36px, calc(var(--u) * 47));
+  perspective: 500px;
+  display: block;
+}
+.logo[data-tone="dark"] { --logo-face: var(--color-nav-yellow); --logo-edge: #b69a13; }
+.solid { display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
+.layer {
+  position: absolute;
+  inset: 0;
+  background: var(--logo-edge);
+  mask: url('/v1/mark.svg') center / contain no-repeat;
+  -webkit-mask: url('/v1/mark.svg') center / contain no-repeat;
+  backface-visibility: visible;
+  transition: background-color .25s;
+}
+.layer[data-face="true"] { background: linear-gradient(145deg, color-mix(in srgb, var(--logo-face) 75%, white), var(--logo-face) 45%, color-mix(in srgb, var(--logo-face) 80%, black)); }
+.logo:focus-visible { outline: 2px solid var(--logo-face); outline-offset: 8px; }
+.placeholder { width: max(30px, calc(var(--u) * 39)); height: max(36px, calc(var(--u) * 47)); }
+@media(prefers-reduced-motion:reduce) { .layer { transition: none; } }
+
+/* Inset arrow tile expands into the full button on hover. */
+.menuButton { --menu-ink: var(--color-cobalt); --menu-on-ink: #f5f4f0; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--menu-ink); border-radius: 0; background: transparent; color: var(--menu-ink); cursor: pointer; overflow: hidden; }
+.menuButton[data-tone="dark"] { --menu-ink: var(--color-nav-yellow); --menu-on-ink: var(--color-cobalt); }
+.menuButton::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; right: 4px; width: var(--menu-tile, 40px); border-radius: 0; background: var(--menu-ink); transition: width .4s cubic-bezier(.22,1,.36,1); }
+.menuLabel, .menuArrow { display: flex; align-items: center; justify-content: center; height: var(--menu-tile, 40px); }
+.menuLabel { min-width: 96px; padding: 0 20px; font-family: var(--font-sans), sans-serif; font-size: 13px; font-weight: 500; line-height: 1; transition: color .25s; }
+.menuArrow { width: var(--menu-tile, 40px); color: var(--menu-on-ink); }
+.menuArrow svg { transition: transform .3s ease; }
+.menuButton:not(:disabled):hover::before,.menuButton:focus-visible::before,.menuButton[aria-expanded="true"]::before { width: calc(100% - 8px); }
+.menuButton:not(:disabled):hover .menuLabel,.menuButton:focus-visible .menuLabel,.menuButton[aria-expanded="true"] .menuLabel { color: var(--menu-on-ink); }
+.menuButton:not(:disabled):hover .menuArrow svg { transform: translate(2px,-2px); }
+.menuButton[aria-expanded="true"] .menuArrow svg { transform: none; }
+.menuButton:focus-visible { outline: 2px solid var(--menu-ink); outline-offset: 4px; }
+@media(prefers-reduced-motion:reduce) { .menuButton::before,.menuLabel,.menuArrow svg { transition: none; } }
+
+.menuButton:not(:disabled):active { transform: translateY(1px); }
+.menuPanel { position: absolute; right: 0; top: 100%; margin-top: 12px; width: min(280px,calc(100vw - 32px)); padding: 8px 20px; list-style: none; background: var(--color-bone); color: var(--color-cobalt); border: 1px solid color-mix(in srgb,var(--color-cobalt) 30%,transparent); box-shadow: 0 16px 36px rgb(2 17 66 / .12); }
+.menuItem + .menuItem { border-top: 1px solid color-mix(in srgb,var(--color-cobalt) 18%,transparent); }
+.menuLink { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 16px 4px; font-family: var(--font-sans),sans-serif; font-size: 18px; font-weight: 500; line-height: 1.3; text-decoration: none; }
+.menuLink svg { opacity: .55; transition: transform .2s,opacity .2s; }
+.menuLink:hover svg, .menuLink:focus-visible svg { opacity: 1; transform: translateX(4px); }
+.menuLink:hover { color: var(--color-navy); }
+.menuLink:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
+.menuLink:active { opacity: .65; }
+@media(prefers-reduced-motion:reduce) { .menuLink svg { transition: none; } }
+
+@media(max-width:600px) { .menuLabel { display: none; } }
+
+.contactButton { --menu-tile: clamp(20px, calc(var(--c) * 26), 36px); width: 100%; min-width: 0; }
+.contactButton .menuLabel { display: flex; flex: 1; min-width: 0; padding: 0 3px; white-space: nowrap; font-size: clamp(9px, calc(var(--c) * 10), 13px); }
+.contactButton .menuArrow { flex-shrink: 0; }
+.contactButton .menuArrow svg { width: 65%; height: 65%; }
+.contactButton:disabled { opacity: .5; cursor: not-allowed; }

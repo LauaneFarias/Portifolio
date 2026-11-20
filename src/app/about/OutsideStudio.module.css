@@ -1,0 +1,59 @@
+.section { position: relative; overflow: hidden; padding: 90px 4vw 75px; background: var(--color-cobalt); color: var(--color-bone); text-align: center; }
+.eyebrow { font: 11px monospace; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 24px; }
+.section h2 { position: relative; z-index: 1; font-family: var(--font-display); font-weight: 700; font-size: clamp(44px,7.5vw,112px); text-transform: uppercase; line-height: .95; }
+.section h2 span { color: #fff; }
+.stage { position: relative; width: min(100%,1080px); height: clamp(480px,49vw,670px); margin: 20px auto 35px; }
+.card { position: absolute; left: calc(50% - 120px); top: calc(50% - 158px); width: 240px; height: 316px; margin: 0; padding: 14px 14px 0; background: #f8f7f4; color: var(--color-navy); box-shadow: 0 14px 28px rgb(0 0 0 / .24); touch-action: none; cursor: grab; user-select: none; }
+.artwork { position: relative; height: 260px; overflow: hidden; background: #d5d0c6; color: #243d95; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.artwork[data-color="1"] { background: #e6d86d; color: #27387b; }
+.artwork[data-color="2"] { background: #94b9bd; color: #173c50; }
+.artwork svg { width: 100px; height: 100px; stroke-width: 1.2; }
+.artwork strong { font-family: var(--font-display); font-size: 42px; line-height: 1; text-transform: uppercase; margin-top: 12px; }
+.placeholder { position: absolute; top: 12px; left: 12px; font: 8px monospace; letter-spacing: .06em; text-transform: uppercase; }
+.artNumber { position: absolute; bottom: 8px; right: 10px; font: 10px monospace; }
+.card figcaption { height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 6px; font: 9px monospace; text-align: left; }
+.card button { width: 30px; height: 34px; cursor: pointer; font-size: 20px; }
+.instructions { font: 14px var(--font-sans),sans-serif; margin-bottom: 25px; }
+.actions { display: flex; justify-content: center; gap: 14px; }
+.actions button { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 15px 22px; min-width: 155px; background: var(--color-bone); color: var(--color-cobalt); cursor: pointer; font-weight: 500; transition: background .2s; }
+.actions button:hover { background: #fff; }
+.section button:focus-visible { outline: 2px solid var(--color-nav-yellow); outline-offset: 4px; }
+.dialog { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100svh; max-height: none; margin: 0; padding: 32px; border: 0; background: transparent; }
+.dialog[open] { display: grid; place-items: center; }
+.dialog::backdrop { background: rgb(2 17 66 / .8); backdrop-filter: blur(8px); }
+.detail { position: relative; padding: 18px; width: min(420px,85vw); background: #f8f7f4; color: var(--color-navy); box-shadow: 0 20px 80px #0006; }
+.detail .artwork { height: min(55svh,480px); }
+.detail .artwork svg { width: 150px; height: 150px; }
+.detail p { margin-top: 18px; font: 12px monospace; }
+.close { position: absolute; top: -38px; right: 0; color: #fff; font-size: 30px; cursor: pointer; }
+@media(max-width:600px) { .section { padding: 70px 16px 60px; } .stage { height: 460px; margin-top: 25px; } .card { width: 170px; height: 235px; padding: 10px 10px 0; left: calc(50% - 85px); top: calc(50% - 117px); } .card .artwork { height: 191px; } .card .artwork svg { width: 70px; height: 70px; } .card .artwork strong { font-size: 30px; } .card figcaption { height: 34px; font-size: 7px; } .instructions { font-size: 12px; } .actions button { min-width: 130px; padding: 14px 18px; } }
+
+@media (min-width: 601px) {
+  .section {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(28px,7svh,68px) 4vw clamp(20px,3svh,32px);
+  }
+  .eyebrow { flex: none; margin-bottom: 12px; }
+  .section h2 { flex: none; font-size: clamp(38px,8svh,78px); }
+  .stage { flex: 1; min-height: 0; height: auto; margin: 12px auto 16px; container-type: size; }
+  .card {
+    --card-height: min(250px,52cqh);
+    height: var(--card-height);
+    width: calc(var(--card-height) * .76);
+    left: calc(50% - var(--card-height) * .38);
+    top: calc(50% - var(--card-height) * .5);
+    padding: 10px 10px 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .card .artwork { flex: 1; min-height: 0; height: auto; }
+  .card .artwork svg { width: 34%; height: 34%; }
+  .card .artwork strong { font-size: clamp(20px,4cqh,34px); margin-top: 6px; }
+  .card figcaption { flex: 0 0 32px; height: 32px; font-size: 7px; }
+  .card .placeholder { font-size: 6px; top: 8px; left: 8px; }
+  .instructions { flex: none; margin-bottom: 14px; font-size: 12px; }
+  .actions { flex: none; }
+  .actions button { padding: 11px 20px; }
+}

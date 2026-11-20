@@ -1,0 +1,34 @@
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 */
+.page { --index-rule: color-mix(in srgb, var(--color-cobalt) 22%, transparent); --index-chip: color-mix(in srgb, var(--color-cobalt) 7%, transparent); position: relative; isolation: isolate; min-height: 100svh; padding: clamp(110px,8vw,140px) 4vw 100px; background: var(--color-bone); color: var(--color-cobalt); }
+.eyebrow { margin: 0 0 22px; font-family: var(--font-sans); font-size: 11px; text-transform: uppercase; letter-spacing: .18em; }
+.header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 36px; border-bottom: 1px solid var(--index-rule); }
+.header h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(54px,6.5vw,104px); line-height: .9; letter-spacing: -.02em; }
+.header h1 { text-transform: uppercase; min-width: 0; white-space: nowrap; font-variation-settings: "CNTR" 0; }
+.count { margin: 0 0 5px; font-family: var(--font-display); font-weight: 300; font-size: clamp(32px,4vw,56px); line-height: 1; }
+.layout { display: grid; grid-template-columns: minmax(150px,1fr) minmax(0,3fr); gap: 40px; padding-top: 40px; }
+.filters { align-self: start; position: sticky; top: 110px; font-family: var(--font-sans); font-size: 14px; max-width: 200px; }
+.filters p { display: flex; align-items: center; gap: 8px; margin: 0 0 20px; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+.filters p::before { content: ""; width: 6px; height: 6px; border-radius: 0; background: currentColor; }
+.options { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.options button { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; border: 1px solid var(--index-rule); border-radius: 0; padding: 10px 12px; font: inherit; color: inherit; background: transparent; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.filterCount { font-size: 10px; font-variant-numeric: tabular-nums; opacity: .65; }
+.options button:hover { background: var(--index-rule); }
+.options button[aria-pressed="true"] { background: var(--color-cobalt); color: var(--color-bone); }
+.options button:focus-visible,.card:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 5px; }
+.options button:active { transform: translateY(1px); }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 48px 24px; list-style: none; padding: 0; margin: 0; }
+.grid li { min-width: 0; }
+.card { display: block; color: inherit; text-decoration: none; }
+.media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-navy); }
+.media img,.media video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media video { position: absolute; inset: 0; }
+.media img { transition: transform .45s ease; }
+.card:hover img { transform: scale(1.025); }
+.caption { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--index-rule); }
+.caption h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(24px,2.4vw,38px); line-height: 1.1; text-transform: uppercase; }
+.caption p { margin: 5px 0 0; font-family: var(--font-sans); font-size: 12px; line-height: 1.4; }
+.arrow { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border: 1px solid var(--index-rule); color: var(--color-cobalt); transition: background .2s, color .2s; }
+.card:hover .arrow,.card:focus-visible .arrow { background: var(--color-cobalt); color: var(--color-bone); }
+@media(max-width:767px) { .page { padding: 105px 5vw 64px; } .header { padding-bottom: 24px; } .header h1 { font-size: clamp(34px,8vw,58px); } .layout { grid-template-columns: minmax(0,1fr); gap: 28px; padding-top: 24px; } .filters { position: static; max-width: none; } .filters p { margin-bottom: 14px; } .options { flex-direction: row; flex-wrap: wrap; } .options button { gap: 12px; font-size: 12px; } .grid { gap: 28px 16px; } }
+@media(max-width:480px) { .grid { grid-template-columns: minmax(0,1fr); } .header { align-items: flex-start; } .count { font-size: 32px; padding-top: 34px; } }
+@media(prefers-reduced-motion:reduce) { .media img,.options button { transition: none; } .card:hover img { transform: none; } }

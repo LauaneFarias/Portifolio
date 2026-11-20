@@ -1,0 +1,52 @@
+.caseLabel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 210;
+  pointer-events: none;
+  padding: 9px 12px;
+  background: var(--color-bone);
+  color: var(--color-cobalt);
+  border: 1px solid color-mix(in srgb, var(--color-cobalt) 25%, transparent);
+  box-shadow: 0 3px 12px rgb(0 0 0 / .08);
+  font-family: monospace;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.caseLabel[data-visible="true"] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .caseLabel { transition: none; } }
+
+.caseLabel::before,
+.caseLabel::after {
+  content: attr(data-label);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  background: var(--color-bone);
+  opacity: 0;
+}
+.caseLabel[data-visible="true"]::before {
+  clip-path: inset(15% 0 53% 0);
+  animation: cursorGlitchTop .32s steps(1, end);
+}
+.caseLabel[data-visible="true"]::after {
+  clip-path: inset(57% 0 12% 0);
+  animation: cursorGlitchBottom .32s steps(1, end);
+}
+@keyframes cursorGlitchTop {
+  0%, 55% { opacity: .9; transform: translateX(-4px); }
+  20%, 70% { opacity: .8; transform: translateX(3px); }
+  35%, 85%, 100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes cursorGlitchBottom {
+  0%, 45% { opacity: .8; transform: translateX(4px); }
+  15%, 65% { opacity: .9; transform: translateX(-3px); }
+  30%, 80%, 100% { opacity: 0; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caseLabel::before, .caseLabel::after { animation: none !important; }
+}

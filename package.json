@@ -7,11 +7,12 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node scripts/prepare-swc.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
-    "@next/swc-wasm-nodejs": "16.2.9",
+    "@next/swc-wasm-nodejs": "16.4.5",
     "@radix-ui/react-dialog": "^1.1.16",
     "@radix-ui/react-dropdown-menu": "^2.1.17",
     "@radix-ui/react-navigation-menu": "^1.2.15",

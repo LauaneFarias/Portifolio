@@ -112,8 +112,10 @@ export function HeroSphere() {
         const play = !reduce && (active || depth > .5);
         if (play !== item.playing) {
           item.playing = play;
-          if (play) video.play().catch(() => {});
-          else video.pause();
+          if (play) {
+            if (!video.hasAttribute("src")) video.src = video.dataset.src!;
+            video.play().catch(() => {});
+          } else video.pause();
         }
         const hasFrame = video.readyState >= 2;
         mesh.visible = !!useGL && (hasFrame || image.naturalWidth > 0);
@@ -194,7 +196,7 @@ export function HeroSphere() {
             const index = projects.indexOf(work) + (event.key === "ArrowRight" ? 1 : -1);
             buttons[(index + buttons.length) % buttons.length].focus({ preventScroll: true });
           }}>
-          <video muted loop playsInline preload="none" src={heroLoop(work)} className="pointer-events-none absolute inset-0 size-full object-cover" />
+          <video muted loop playsInline preload="none" data-src={heroLoop(work)} className="pointer-events-none absolute inset-0 size-full object-cover" />
           <img src={poster(work)} alt="" draggable={false} className="pointer-events-none absolute inset-0 size-full object-cover" />
         </button>
       ))}

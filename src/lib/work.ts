@@ -23,6 +23,6 @@ export const works: Work[] = [
 ];
 
 export const film = (w: Work) => `/films/${w.slug}.mp4`;
-export const preview = (w: Work) => w.slug === "mcdonalds-campaign" ? `/films/${w.slug}/mcdonalds-ksa.mp4` : `/films/preview/${w.slug}.mp4`;
+export const preview = (w: Work) => `/films/preview/${w.slug}.mp4`;
 export const poster = (w: Work) => w.slug === "mcdonalds-campaign" ? `/films/poster/${w.slug}.svg` : `/films/poster/${w.slug}.webp`;
-export const heroLoop = (w: Work) => w.slug === "mcdonalds-campaign" ? `/films/${w.slug}/mcdonalds-ksa.mp4` : `/films/hero/${w.slug}.mp4`;
+export const heroLoop = (w: Work) => `/films/hero/${w.slug}.mp4`;

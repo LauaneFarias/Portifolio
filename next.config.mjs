@@ -1,6 +1,5 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+/** @type {import("next").NextConfig} */
+const nextConfig = {
   reactStrictMode: false,
   images: { formats: ["image/avif", "image/webp"] },
   // If you keep projects in an iCloud-synced folder (e.g. ~/Desktop), iCloud

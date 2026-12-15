@@ -26,7 +26,7 @@ export function Hero() {
   const scrollLink = useRef<HTMLAnchorElement>(null);
   useGSAP(() => {
     if (!ready && !reduce) return;
-    const elements = [title.current, tagline.current, scrollLink.current].filter((el): el is HTMLElement => !!el);
+    const elements = [title.current, tagline.current, scrollLink.current].filter(element => element !== null);
     if (reduce) { gsap.set(elements, { clearProps: "all" }); return; }
     const timeline = gsap.timeline();
     if (title.current) timeline.fromTo(title.current, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .9, ease: "power3.out", delay: .1 });

@@ -286,5 +286,93 @@
   "https://cdn.myportfolio.com/0339aae2-6b43-4752-acc9-cadb08b44839/b05162a9-9427-42a7-83d4-70809c6d5c21_rw_1920.gif?h=fb253b87fd88d2920769433e1c2a99ca": {
     "width": 1920,
     "height": 1080
+  },
+  "/films/social/ceer-05.mp4": {
+    "width": 1280,
+    "height": 720
+  },
+  "/films/social/ceer-06.mp4": {
+    "width": 960,
+    "height": 1280
+  },
+  "/films/social/ceer-07.mp4": {
+    "width": 1280,
+    "height": 720
+  },
+  "/films/social/ceer-08.mp4": {
+    "width": 960,
+    "height": 1280
+  },
+  "/films/social/ceer-09.mp4": {
+    "width": 960,
+    "height": 1280
+  },
+  "/films/social/ceer-10.mp4": {
+    "width": 1280,
+    "height": 720
+  },
+  "/films/social/ceer-11.mp4": {
+    "width": 960,
+    "height": 1280
+  },
+  "/films/social/ceer-12.mp4": {
+    "width": 1024,
+    "height": 1280
+  },
+  "/films/social/ceer-13.mp4": {
+    "width": 1024,
+    "height": 1280
+  },
+  "/films/social/ceer-14.mp4": {
+    "width": 1024,
+    "height": 1280
+  },
+  "/films/social/ceer-15.mp4": {
+    "width": 1280,
+    "height": 720
+  },
+  "/films/social/ceer-16.mp4": {
+    "width": 1280,
+    "height": 720
+  },
+  "/films/social/ceer-17.mp4": {
+    "width": 1280,
+    "height": 720
+  },
+  "/films/adidas/clip-1.mp4": {
+    "width": 720,
+    "height": 404
+  },
+  "/films/adidas/clip-2.mp4": {
+    "width": 720,
+    "height": 404
+  },
+  "/films/adidas/clip-3.mp4": {
+    "width": 720,
+    "height": 404
+  },
+  "/films/adidas/clip-4.mp4": {
+    "width": 720,
+    "height": 404
+  },
+  "/films/adidas/clip-5.mp4": {
+    "width": 720,
+    "height": 404
+  },
+  "/films/mcdonalds-campaign/campaign-hero.mp4": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/films/mcdonalds-campaign/character-meal.mp4": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/films/mcdonalds-campaign/mcdonalds-ksa.mp4": {
+    "width": 1920,
+    "height": 1080
+  },
+  "/films/adidas/clip-6.mp4": {
+    "width": 720,
+    "height": 404
   }
 }

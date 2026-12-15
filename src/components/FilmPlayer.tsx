@@ -1,14 +1,30 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { getLenis } from "@/components/SmoothScroll";
 import { film, poster, type Work } from "@/lib/work";
 
 // Full-screen player with sound and native controls. Esc, the close button or a click on the backdrop closes it.
 // Page scrolling pauses while it is open.
-export function FilmPlayer({ work, onClose }: { work: Work; onClose: () => void }) {
+export function FilmPlayer({ work, source, onClose }: { work: Work; source?: string; onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const root = useRef<HTMLDialogElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+  const reduce = useReducedMotion();
+  const close = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    if (reduce || !root.current) { onClose(); return; }
+    gsap.to(root.current, { autoAlpha: 0, duration: .22, ease: "power2.in", onComplete: onClose });
+  }, [onClose, reduce]);
+  useEffect(() => {
+    if (!root.current) return;
+    gsap.fromTo(root.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0 : .3, ease: "power2.out" });
+    if (content.current) gsap.fromTo(content.current, { scale: .94, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: reduce ? 0 : .45, ease: "power3.out" });
+  }, [reduce]);
   useEffect(() => {
     const pauseHidden = () => { if (document.hidden) videoRef.current?.pause(); };
     document.addEventListener("visibilitychange", pauseHidden);
@@ -16,30 +32,27 @@ export function FilmPlayer({ work, onClose }: { work: Work; onClose: () => void 
   }, []);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    const dialog = root.current!;
+    const overflow = document.documentElement.style.overflow;
+    dialog.showModal();
     const lenis = getLenis();
     lenis?.stop();
     document.documentElement.style.overflow = "hidden";
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
     return () => {
-      window.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = "";
+      dialog.close();
+      document.documentElement.style.overflow = overflow;
       lenis?.start();
     };
-  }, [onClose]);
+  }, []);
 
   return (
-    <motion.div
+    <dialog ref={root} onCancel={event => { event.preventDefault(); close(); }}
       role="dialog"
       aria-modal="true"
       aria-label={`${work.client}: ${work.tag}`}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      onClick={onClose}
-      className="fixed inset-0 z-[300] flex flex-col bg-black/95 text-bone"
+      onClick={close}
+      className="fixed inset-0 m-0 h-dvh w-screen max-h-none max-w-none border-0 p-0 open:flex flex-col bg-black text-white noise-grain"
     >
       <div className="flex items-center justify-between px-5 py-4 md:px-8">
         <p className="font-display text-[15px] font-bold uppercase tracking-[0.12em]">
@@ -48,22 +61,19 @@ export function FilmPlayer({ work, onClose }: { work: Work; onClose: () => void 
         <button
           ref={closeRef}
           type="button"
-          onClick={onClose}
-          className="cursor-pointer font-display text-[15px] font-bold uppercase tracking-[0.12em] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
+          onClick={close}
+          className="min-h-11 shrink-0 cursor-pointer font-display text-[15px] font-bold uppercase tracking-[0.12em] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           Close ✕
         </button>
       </div>
-      <motion.div
-        initial={{ scale: 0.94, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      <div ref={content}
         className="flex min-h-0 flex-1 items-center justify-center px-5 pb-8 md:px-8"
       >
         <video
           ref={videoRef}
-          src={film(work)}
-          poster={poster(work)}
+          src={source ?? film(work)}
+          poster={source ? undefined : poster(work)}
           controls
           autoPlay
           playsInline
@@ -71,7 +81,7 @@ export function FilmPlayer({ work, onClose }: { work: Work; onClose: () => void 
           className="max-h-full max-w-full bg-black"
           style={{ objectFit: "contain", aspectRatio: `${work.width} / ${work.height}` }}
         />
-      </motion.div>
-    </motion.div>
+      </div>
+    </dialog>
   );
 }

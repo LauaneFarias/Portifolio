@@ -1,24 +1,28 @@
 "use client";
+import { curvedReveal } from "@/lib/curvedReveal";
 
+import { WorkFlame } from "./WorkFlame";
 import { GridLines } from "@/components/GridLines";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { cn, u } from "@/lib/utils";
 
-// Each line mixes cuts the way the Figma frames do: Thunder weights (LC or HC) and the wide 42dot Sans.
-type Word = { text: string; weight: string; hc?: boolean; wide?: boolean };
-const W = (text: string, weight: string, extra: Partial<Word> = {}): Word => ({ text, weight, ...extra });
+// The large phrases use the display face at one clear bold weight, like the reference site.
+type Word = { text: string; weight: string };
+const W = (text: string): Word => ({ text, weight: "font-black" });
 
 const services: Word[][] = [
-  [W("Scripting", "font-black"), W("Storyboard", "font-bold", { hc: true })],
-  [W("AI", "font-extrabold", { wide: true }), W("Motion graphics", "font-black")],
-  [W("3D design", "font-extralight"), W("&", "font-extrabold"), W("Animation", "font-semibold")],
+  [W("Scripting"), W("Storyboard")],
+  [W("AI"), W("Motion graphics")],
+  [W("3D design"), W("&"), W("Animation")],
 ];
 // Reveal only once the incoming curved panel has uncovered the service copy.
 function Lines({ lines, title, revealed, center, compact }: { lines: Word[][]; title: string; revealed: boolean; center?: boolean; compact?: boolean }) {
   const reduce = useReducedMotion();
+  const root = useRef<HTMLDivElement>(null);
   const filterId = useId().replace(/:/g, "");
   const rows = useRef<(HTMLLIElement | null)[]>([]);
   const displacements = useRef<(SVGFEDisplacementMapElement | null)[]>([]);
@@ -28,25 +32,29 @@ function Lines({ lines, title, revealed, center, compact }: { lines: Word[][]; t
       displacements.current[i]?.setAttribute("scale", "0");
     });
     if (reduce || !revealed) { reset(); return; }
-    let frame = 0;
-    const start = performance.now();
     rows.current.forEach((row, i) => { if (row) row.style.filter = `url(#${filterId}-${i})`; });
-    const tick = (now: number) => {
-      const elapsed = now - start;
+    const progress = { value: 0 };
+    const duration = 1100 + (lines.length - 1) * 160;
+    const animation = gsap.to(progress, { value: 1, duration: duration / 1000, ease: "none", onUpdate: () => {
+      const elapsed = progress.value * duration;
       displacements.current.forEach((map, i) => {
         const t = Math.max(0, Math.min(1, (elapsed - i * 160) / 1100));
         // Broad ripples stretch the letterforms, then decay to the original outlines.
         const strength = 42 * Math.pow(1 - t, 2) * (0.8 + 0.2 * Math.cos(t * Math.PI * 4));
         map?.setAttribute("scale", String(strength));
       });
-      if (elapsed < 1100 + (lines.length - 1) * 160) frame = requestAnimationFrame(tick);
-      else reset();
-    };
-    frame = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(frame); reset(); };
+    }, onComplete: reset });
+    return () => { animation.kill(); reset(); };
   }, [revealed, reduce, filterId, lines.length]);
+  useGSAP(() => {
+    const words = root.current?.querySelectorAll<HTMLElement>("[data-reveal-word]");
+    if (!words?.length) return;
+    if (reduce) { gsap.set(words, { yPercent: 0, autoAlpha: 1 }); return; }
+    if (revealed) gsap.fromTo(words, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .85, stagger: .045, ease: "power3.out", overwrite: true });
+    else gsap.set(words, { yPercent: 115, autoAlpha: 0 });
+  }, { scope: root, dependencies: [revealed, reduce], revertOnUpdate: true });
   return (
-    <div className={cn("relative z-10", center && "text-center")}>
+    <div ref={root} className={cn("relative z-10", center && "text-center")}>
       <svg aria-hidden className="pointer-events-none absolute h-0 w-0" focusable="false">
         <defs>
           {lines.map((_, i) => (
@@ -58,7 +66,7 @@ function Lines({ lines, title, revealed, center, compact }: { lines: Word[][]; t
         </defs>
       </svg>
       <h2 className="sr-only">{title}</h2>
-      <ul aria-hidden className="font-display uppercase text-current" style={{ fontSize: compact ? `max(22px, min(${u(120)}, 9vw))` : `max(40px, min(${u(140)}, 11vw))` }}>
+      <ul aria-hidden className="font-impact uppercase tracking-[-0.045em] text-current" style={{ fontSize: compact ? `max(22px, min(${u(58)}, 5vw))` : `max(32px, min(${u(68)}, 5.4vw))` }}>
         {lines.map((line, i) => {
           return (
             <li key={i} ref={(node) => { rows.current[i] = node; }} className="whitespace-nowrap leading-[0.97]">
@@ -66,14 +74,9 @@ function Lines({ lines, title, revealed, center, compact }: { lines: Word[][]; t
                 <span key={j}>
                   {j > 0 && " "}
                   <span className="inline-block overflow-hidden align-bottom" style={{ paddingBlock: "0.06em", marginBlock: "-0.06em" }}>
-                    <motion.span
-                      className={cn("inline-block", w.weight, w.hc && "thunder-hc", w.wide && "font-wide")}
-                      initial={false}
-                      animate={{ y: reduce || revealed ? "0%" : "115%", opacity: reduce || revealed ? 1 : 0 }}
-                      transition={{ duration: reduce ? 0 : 0.85, delay: reduce || !revealed ? 0 : i * 0.16 + j * 0.075, ease: [0.22, 1, 0.36, 1] }}
-                    >
+                    <span data-reveal-word className={cn("inline-block", w.weight)}>
                       {w.text}
-                    </motion.span>
+                    </span>
                   </span>
                 </span>
               ))}
@@ -87,43 +90,28 @@ function Lines({ lines, title, revealed, center, compact }: { lines: Word[][]; t
   );
 }
 
-/** Faces emerge from depth, then drift softly behind the service copy. */
-function Ghost({ children, className, delay = 0, reverse = false }: { children: React.ReactNode; className?: string; delay?: number; reverse?: boolean }) {
+/** The panel controls both entrances. Only the inner artwork drifts. */
+function Ghost({ children, className, reverse = false }: { children: React.ReactNode; className?: string; reverse?: boolean }) {
   const reduce = useReducedMotion();
+  const root = useRef<HTMLDivElement>(null);
+  const image = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    if (!image.current || reduce) return;
+    gsap.to(image.current, { y: reverse ? 14 : -14, rotation: reverse ? -3 : 3, duration: 3.75, repeat: -1, yoyo: true, ease: "sine.inOut" });
+  }, { scope: root, dependencies: [reverse, reduce], revertOnUpdate: true });
   return (
-    <motion.div
-      aria-hidden
-      className={cn("pointer-events-none", className)}
-      initial={reduce ? false : { opacity: 0, scale: 0.55, z: -180, y: reverse ? 45 : -45, filter: "blur(16px)" }}
-      whileInView={{ opacity: 0.85, scale: 1, z: 0, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: false, amount: 0.15 }}
-      transition={{ duration: reduce ? 0 : 2.4, delay: reduce ? 0 : delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <motion.div
-        animate={{ y: 0, rotate: 0 }}
-        whileInView={reduce ? undefined : { y: [0, reverse ? 14 : -14, 0], rotate: [0, reverse ? -3 : 3, 0] }}
-        transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut", delay }}
-      >{children}</motion.div>
-    </motion.div>
+    <div ref={root} data-face aria-hidden className={cn("pointer-events-none", className)}>
+      <div ref={image}>{children}</div>
+    </div>
   );
 }
 
 const collaborators: Word[][] = [
-  [W("The End,", "font-black"), W("Porto Rocha", "font-bold", { hc: true })],
-  [W("Andus", "font-extrabold", { wide: true }), W("FP7McCann", "font-black")],
-  [W("Publicis", "font-extralight"), W("&", "font-extrabold"), W("Them Again", "font-semibold")],
+  [W("The End,"), W("Porto Rocha")],
+  [W("Andus"), W("FP7McCann")],
+  [W("Publicis"), W("&"), W("Them Again")],
 ];
 
-function curvedWipe(p: number) {
-    // A convex leading edge rises through the viewport, flattening as it settles.
-    const edge = 101 - p * 102;
-    const curve = 36 * Math.sin(Math.PI * p);
-    const points = Array.from({ length: 33 }, (_, i) => {
-      const x = i / 32;
-      return `${x * 100}% ${edge - curve * 4 * x * (1 - x)}%`;
-    });
-    return `polygon(${points.join(",")},100% 100%,0% 100%)`;
-}
 
 function EyeVideo({ className }: { className: string }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -150,30 +138,49 @@ function EyeVideo({ className }: { className: string }) {
 
 function Collaborators() {
   const transition = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: transition, offset: ["start start", "end end"] });
-  const reveal = useTransform(scrollYProgress, p => Math.min(1, p * 3));
-  const clipPath = useTransform(reveal, curvedWipe);
   const [revealed, setRevealed] = useState(false);
-  useEffect(() => { setRevealed(reveal.get() >= 0.65); }, [reveal]);
-  useMotionValueEvent(reveal, "change", (p) => {
-    if (p >= 0.65) setRevealed(true);
-    else if (p < 0.1) setRevealed(false);
-  });
+  useGSAP(() => {
+    if (!transition.current || !panel.current) return;
+    if (reduce) { gsap.set(panel.current, { clearProps: "clip-path" }); setRevealed(true); return; }
+    const faces = gsap.fromTo(panel.current.querySelectorAll("[data-face]"),
+      { autoAlpha: 0, scale: .55, y: (i: number) => i === 0 ? -45 : 45 },
+      { autoAlpha: 1, scale: 1, y: 0, paused: true, ease: "power2.out" },
+    );
+    const apply = (progress: number) => {
+      const p = Math.min(1, progress * 3);
+      // Wait for the clip to clear both corners, then hold both faces before the fire.
+      faces.progress(gsap.utils.clamp(0, 1, (progress - 1 / 3) / .22));
+      if (panel.current) gsap.set(panel.current, { clipPath: curvedReveal(p) });
+      if (p >= .65) setRevealed(true);
+      else if (p < .1) setRevealed(false);
+    };
+    gsap.set(panel.current, { clipPath: curvedReveal(0) });
+    // The flame rises over the faces only during the final fifth of the scroll.
+    const update = (self: ScrollTrigger) => {
+      apply(self.progress);
+      panel.current?.style.setProperty("--work-distance", Math.min(101, (1 - self.progress) * 505) + "%");
+    };
+    const trigger = ScrollTrigger.create({
+      trigger: transition.current, start: "top top", end: "bottom bottom",
+      onUpdate: update, onRefresh: update,
+    });
+    update(trigger);
+  }, { scope: transition, dependencies: [reduce], revertOnUpdate: true });
   return (
     <div ref={transition} className="relative -mt-[120svh] h-[220svh] motion-reduce:mt-0 motion-reduce:h-auto">
-    <motion.div data-nav="light" style={{ clipPath: reduce ? "none" : clipPath }} className="collaborators-panel sticky top-0 flex h-svh min-h-[480px] items-center justify-center overflow-hidden bg-bone px-5 text-cobalt">
-      <GridLines absolute />
-      <motion.div aria-hidden className="pointer-events-none absolute left-0 top-0 w-[30vw] max-w-[510px]"
-        initial={false} animate={{ y: revealed ? 0 : -60 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
-        {reduce ? <Image src="/images/eye.png" alt="" width={709} height={552} className="h-auto w-full" /> : <EyeVideo className="aspect-[709/552] w-full object-cover opacity-75 mix-blend-multiply [mask-image:radial-gradient(ellipse,black_35%,transparent_72%)]" />}
-      </motion.div>
-      <motion.div aria-hidden className="pointer-events-none absolute bottom-0 right-0 w-[30vw] max-w-[510px]"
-        initial={false} animate={{ y: revealed ? 0 : 60 }} transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}>
-        {reduce ? <Image src="/images/eye.png" alt="" width={709} height={552} className="h-auto w-full -scale-x-100" /> : <EyeVideo className="-scale-x-100 aspect-[709/552] w-full object-cover opacity-75 mix-blend-multiply [mask-image:radial-gradient(ellipse,black_35%,transparent_72%)]" />}
-      </motion.div>
+    <div ref={panel} data-nav="light" className="collaborators-panel noise-surface sticky top-0 flex h-svh min-h-[480px] items-center justify-center overflow-hidden px-5 text-white">
+      <GridLines cols={5} rows={4} absolute color="#fff" />
+      <Ghost className="absolute left-0 top-0 origin-center">
+        <Image src="/images/scream-ghost.png" alt="" width={937} height={1678} className="h-auto" style={{ width: `max(90px, ${u(161)})` }} />
+      </Ghost>
+      <Ghost className="absolute bottom-0 right-0 origin-center" reverse>
+        <Image src="/images/scream-ghost.png" alt="" width={937} height={1678} className="h-auto -scale-x-100" style={{ width: `max(84px, ${u(148)})` }} />
+      </Ghost>
+      <WorkFlame />
       <Lines lines={collaborators} title="Brands and collaborators" revealed={revealed} center compact />
-    </motion.div>
+    </div>
     </div>
   );
 }
@@ -181,29 +188,35 @@ function Collaborators() {
 /** Services retain their own panel; collaborators follow in their own full-height panel. */
 export function Clients({ overlap = false }: { overlap?: boolean }) {
   const transition = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: transition, offset: ["start start", "end end"] });
-  const entrance = useTransform(scrollYProgress, (p) => Math.min(1, p * 2));
   const [revealed, setRevealed] = useState(false);
-  useEffect(() => { setRevealed(entrance.get() >= 0.65); }, [entrance]);
-  useMotionValueEvent(entrance, "change", (p) => {
-    if (p >= 0.65) setRevealed(true);
-    else if (p < 0.1) setRevealed(false);
-  });
-  const clipPath = useTransform(entrance, curvedWipe);
+  useGSAP(() => {
+    if (!transition.current || !panel.current) return;
+    if (reduce) { gsap.set(panel.current, { clearProps: "clip-path" }); setRevealed(true); return; }
+    const apply = (progress: number) => {
+      const p = Math.min(1, progress * 2);
+      if (panel.current) gsap.set(panel.current, { clipPath: curvedReveal(p) });
+      if (p >= .65) setRevealed(true);
+      else if (p < .1) setRevealed(false);
+    };
+    gsap.set(panel.current, { clipPath: curvedReveal(0) });
+    const trigger = ScrollTrigger.create({ trigger: transition.current, start: "top top", end: "bottom bottom", onUpdate: self => apply(self.progress) });
+    apply(trigger.progress);
+  }, { scope: transition, dependencies: [reduce], revertOnUpdate: true });
   return (
-    <section id="clients" className={cn("relative text-bone", overlap && "-mt-[100svh] motion-reduce:mt-0")}>
+    <section id="clients" className={cn("relative", overlap && "-mt-[100svh] motion-reduce:mt-0")}>
       <div ref={transition} className="relative h-[220svh] motion-reduce:h-auto">
-      <motion.div data-nav="dark" style={{ clipPath: reduce ? "none" : clipPath }} className="sticky top-0 flex h-svh min-h-[560px] items-center justify-center overflow-hidden bg-cobalt px-5 [perspective:1000px]">
-        <GridLines absolute />
-        <Ghost className="absolute left-0 top-0 origin-center mix-blend-luminosity" delay={0.1}>
-          <Image src="/images/scream-ghost.png" alt="" width={937} height={1678} className="h-auto" style={{ width: `max(90px, ${u(161)})` }} />
-        </Ghost>
-        <Ghost className="absolute bottom-0 right-0 origin-center mix-blend-luminosity" delay={0.55} reverse>
-          <Image src="/images/scream-ghost.png" alt="" width={937} height={1678} className="h-auto -scale-x-100" style={{ width: `max(84px, ${u(148)})` }} />
-        </Ghost>
+      <div ref={panel} data-nav="dark" className="sticky top-0 flex h-svh min-h-[560px] items-center justify-center overflow-hidden bg-[#e2e2e2] noise-grain px-5 text-black [perspective:1000px]">
+      <GridLines cols={5} rows={4} absolute color="#000" />
+        <div aria-hidden className="pointer-events-none absolute left-0 top-0 origin-center w-[30vw] max-w-[510px]">
+          <EyeVideo className="aspect-[709/552] w-full object-cover [mask-image:linear-gradient(to_right,transparent,#000_18%,#000_82%,transparent),linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)] [mask-composite:intersect]" />
+        </div>
+        <div aria-hidden className="pointer-events-none absolute bottom-0 right-0 origin-center w-[30vw] max-w-[510px]">
+          <EyeVideo className="-scale-x-100 aspect-[709/552] w-full object-cover [mask-image:linear-gradient(to_right,transparent,#000_18%,#000_82%,transparent),linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)] [mask-composite:intersect]" />
+        </div>
         <Lines lines={services} title="What I do" revealed={revealed} />
-      </motion.div>
+      </div>
       </div>
       <Collaborators />
     </section>

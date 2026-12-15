@@ -1,0 +1,25 @@
+{
+  "components": {
+    "phantom-image-trail": {
+      "version": "1.0.1",
+      "installedAt": "2026-12-11T08:03:59.290Z",
+      "files": {
+        "src/components/effects/phantom-image-trail/index.tsx": "sha256:af3813edf837dbcd55df0d99263cf67455aad87f2a950c9097e16b815b510510"
+      }
+    },
+    "arrow-fill-button": {
+      "version": "1.1.0",
+      "installedAt": "2026-12-11T08:36:19.381Z",
+      "files": {
+        "src/components/effects/arrow-fill-button/index.tsx": "sha256:caa34d136c530d2c99978fbf9a1c693c1e7e23bce354f5c1d81c09ac7b30f69c"
+      }
+    },
+    "moss-grid": {
+      "version": "1.0.0",
+      "installedAt": "2026-12-11T10:56:53.055Z",
+      "files": {
+        "src/components/effects/moss-grid/index.tsx": "sha256:b8a1ca7644ff5c9d9fd5a13e34938e303a712ed85c597456b8c795cf09d8b93a"
+      }
+    }
+  }
+}

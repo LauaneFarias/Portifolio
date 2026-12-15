@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { motion, useMotionValue } from "framer-motion";
+import { gsap } from "@/lib/gsap";
 import { ProjectVideo } from "./ProjectVideo";
 import type { Work } from "@/lib/work";
 import styles from "./ProjectPage.module.css";
@@ -12,8 +12,7 @@ export function FilmPreviewButton({ work, paused, onPlay }: {
 }) {
   const [visible, setVisible] = useState(false);
   const label = useRef<HTMLSpanElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  const point = useRef({ x: 0, y: 0 });
   useEffect(() => {
     const hide = () => setVisible(false);
     window.addEventListener("scroll", hide, { passive: true, capture: true });
@@ -27,10 +26,17 @@ export function FilmPreviewButton({ work, paused, onPlay }: {
     if (event.pointerType !== "mouse" || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const width = label.current?.offsetWidth || 210;
     const height = label.current?.offsetHeight || 44;
-    x.set(Math.max(8, Math.min(event.clientX + 16, window.innerWidth - width - 8)));
-    y.set(Math.max(8, Math.min(event.clientY + 16, window.innerHeight - height - 8)));
+    point.current = { x: Math.max(8, Math.min(event.clientX + 16, window.innerWidth - width - 8)), y: Math.max(8, Math.min(event.clientY + 16, window.innerHeight - height - 8)) };
+    if (label.current) gsap.to(label.current, { ...point.current, duration: .08, ease: "power2.out", overwrite: true });
     setVisible(true);
   };
+  useEffect(() => {
+    const el = label.current;
+    if (!visible || !el) return;
+    gsap.set(el, point.current);
+    gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: .16, ease: "power2.out" });
+    return () => { gsap.killTweensOf(el); };
+  }, [visible]);
   return <>
     <button type="button" className={`${styles.panel} ${styles.videoPanel} ${styles.filmCursorTarget}`}
       data-nav={work.slug === "jeph-3d-glass" ? "dark" : undefined}
@@ -40,7 +46,6 @@ export function FilmPreviewButton({ work, paused, onPlay }: {
       <ProjectVideo work={work} paused={paused} className={styles.media} />
       <span className={styles.videoLabel}>▶ Play film with sound</span>
     </button>
-    {visible && !paused && createPortal(<motion.span ref={label} aria-hidden="true" className={styles.filmCursor}
-      style={{ x, y }}>▶ Play film with sound</motion.span>, document.body)}
+    {visible && !paused && createPortal(<span ref={label} aria-hidden="true" className={styles.filmCursor}>▶ Play film with sound</span>, document.body)}
   </>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { gsap } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
 import { useIntroDone } from "@/components/Intro";
 import { heroLoop, poster, works, type Work } from "@/lib/work";
@@ -37,8 +38,7 @@ const slots = Array.from({ length: LANES * 2 }, (_, i) => ({ side: i % 2 ? 1 : -
 const filmAt = (n: number) => works[((n % works.length) + works.length) % works.length];
 const HOVER_SPEED = 0.08; // drift slows almost to a stop while a film is under the cursor
 
-// Muted loop in blue and white: the video is greyscaled, then cobalt is screened over it, so blacks turn cobalt and
-// whites stay white (no original colour shows). Plays as soon as it has a source.
+// Muted project loop, shown in its original colour. Plays as soon as it has a source.
 function Clip({ work, className }: { work?: Work; className?: string }) {
   const start = (el: HTMLVideoElement | null) => {
     if (!el) return;
@@ -56,26 +56,31 @@ function Clip({ work, className }: { work?: Work; className?: string }) {
         playsInline
         autoPlay
         preload="auto"
-        className={`size-full object-cover contrast-[1.15] grayscale ${className ?? ""}`}
+        className={`size-full object-cover ${className ?? ""}`}
       />
-      <span className="absolute inset-0 bg-cobalt mix-blend-screen" />
     </>
   );
 }
 
 export function HeroRing({ onPlay }: { onPlay: (w: Work, el: HTMLElement) => void }) {
   const root = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef<HTMLDivElement>(null);
+  const cursorLabel = useRef<HTMLSpanElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
   const films = useRef<Work[]>([]);
   const hovering = useRef(false);
   const reduce = useReducedMotion();
   const ready = useIntroDone();
   const [swap, setSwap] = useState(0);
-  const [cursor, setCursor] = useState(false);
-  const cx = useMotionValue(0);
-  const cy = useMotionValue(0);
-  const sx = useSpring(cx, { stiffness: 600, damping: 45, mass: 0.4 });
-  const sy = useSpring(cy, { stiffness: 600, damping: 45, mass: 0.4 });
+  const [cursorVisible, setCursor] = useState(false);
+  useEffect(() => {
+    if (root.current) gsap.to(root.current, { opacity: ready || reduce ? 1 : 0, duration: reduce ? 0 : 1, ease: "power2.out", overwrite: true });
+  }, [ready, reduce]);
+  useEffect(() => {
+    if (!cursorRef.current || !cursorLabel.current) return;
+    gsap.to(cursorRef.current, { autoAlpha: cursorVisible ? 1 : 0, duration: .2, overwrite: true });
+    gsap.to(cursorLabel.current, { scale: cursorVisible ? 1 : .5, duration: .3, ease: "power2.out", overwrite: true });
+  }, [cursorVisible]);
 
   useEffect(() => {
     const place = (travel: number) => {
@@ -121,34 +126,38 @@ export function HeroRing({ onPlay }: { onPlay: (w: Work, el: HTMLElement) => voi
     // right down while a film is hovered, so it can be clicked). The centre thumbnails change every THUMB_EVERY lanes.
     let speed = INTRO_SPEED;
     let last = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
+    let inView = false;
+    let tickerActive = false;
+    const tick = (_time: number, deltaTime: number) => {
+      const dt = Math.min(0.05, deltaTime / 1000);
+      last = performance.now();
       speed += ((hovering.current ? HOVER_SPEED : SPEED) - speed) * Math.min(1, dt * 1.2);
       travel += speed * dt;
       place(travel);
-      setSwap(Math.floor(travel / THUMB_EVERY));
-      frame = requestAnimationFrame(tick);
+      const nextSwap = Math.floor(travel / THUMB_EVERY);
+      setSwap(current => current === nextSwap ? current : nextSwap);
+    };
+    const syncTicker = () => {
+      const shouldRun = inView && !document.hidden;
+      if (shouldRun && !tickerActive) { tickerActive = true; last = performance.now(); gsap.ticker.add(tick); }
+      else if (!shouldRun && tickerActive) { tickerActive = false; gsap.ticker.remove(tick); }
     };
     // Only run while the hero is on screen
     const io = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      if (entry.isIntersecting) {
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
-      }
+      inView = entry.isIntersecting;
+      syncTicker();
     });
     if (root.current) io.observe(root.current);
     // Browsers pause muted loops in background tabs; restart them when the page is shown again
     const resume = () => {
+      syncTicker();
       if (document.hidden) return;
       root.current?.querySelectorAll("video").forEach((v) => v.paused && v.play().catch(() => {}));
     };
     document.addEventListener("visibilitychange", resume);
     return () => {
       io.disconnect();
-      cancelAnimationFrame(frame);
+      if (tickerActive) gsap.ticker.remove(tick);
       document.removeEventListener("visibilitychange", resume);
     };
   }, [reduce, ready]);
@@ -157,8 +166,7 @@ export function HeroRing({ onPlay }: { onPlay: (w: Work, el: HTMLElement) => voi
   const track = (e: React.PointerEvent) => {
     const r = root.current?.getBoundingClientRect();
     if (!r) return;
-    cx.set(e.clientX - r.left);
-    cy.set(e.clientY - r.top);
+    gsap.to(cursorRef.current, { x: e.clientX - r.left, y: e.clientY - r.top, duration: .12, ease: "power3.out", overwrite: true });
   };
   const hover = (on: boolean) => (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -166,8 +174,6 @@ export function HeroRing({ onPlay }: { onPlay: (w: Work, el: HTMLElement) => voi
     setCursor(on);
     if (on) {
       track(e);
-      sx.jump(cx.get());
-      sy.jump(cy.get());
     }
   };
   const film = {
@@ -181,8 +187,7 @@ export function HeroRing({ onPlay }: { onPlay: (w: Work, el: HTMLElement) => voi
     <div
       ref={root}
       aria-hidden
-      className="pointer-events-none absolute inset-0 transition-opacity duration-1000 [--k:max(var(--u),0.5px)]"
-      style={{ opacity: ready || reduce ? 1 : 0 }}
+      className="pointer-events-none absolute inset-0 [--k:max(var(--u),0.5px)] opacity-0"
     >
       <div className="absolute left-1/2 top-[48%] size-0">
         {/* Centre screen: three films side by side that change as the walls move on */}
@@ -215,12 +220,9 @@ export function HeroRing({ onPlay }: { onPlay: (w: Work, el: HTMLElement) => voi
         ))}
       </div>
 
-      <motion.div
-        style={{ x: sx, y: sy }}
-        className={`pointer-events-none absolute left-0 top-0 z-[200] transition-opacity duration-200 ${cursor ? "opacity-100" : "opacity-0"}`}
-      >
-        <span
-          className={`flex -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-2 rounded-full bg-bone font-display font-semibold uppercase tracking-[0.2em] text-cobalt shadow-[0_10px_40px_-10px_rgb(2_17_66/0.6)] transition-transform duration-300 ${cursor ? "scale-100" : "scale-50"}`}
+      <div ref={cursorRef} className="pointer-events-none absolute left-0 top-0 z-[200] opacity-0">
+        <span ref={cursorLabel}
+          className="flex -translate-x-1/2 -translate-y-1/2 scale-50 items-center justify-center gap-2 rounded-full bg-bone font-display font-semibold uppercase tracking-[0.2em] text-cobalt shadow-[0_10px_40px_-10px_rgb(2_17_66/0.6)]"
           style={{ width: `max(84px, ${k(110)})`, height: `max(84px, ${k(110)})`, fontSize: `max(13px, ${k(16)})` }}
         >
           <svg viewBox="0 0 10 12" className="size-[0.7em] fill-current">
@@ -228,7 +230,7 @@ export function HeroRing({ onPlay }: { onPlay: (w: Work, el: HTMLElement) => voi
           </svg>
           Play
         </span>
-      </motion.div>
+      </div>
     </div>
   );
 }

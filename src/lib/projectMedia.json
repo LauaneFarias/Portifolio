@@ -92,5 +92,18 @@
     "https://cdn.myportfolio.com/0339aae2-6b43-4752-acc9-cadb08b44839/64d7e455-2c10-44a8-a608-0d7e23e236c1_rw_3840.gif?h=9fe47bedef3e5d0a88c0f3b95149e7cb",
     "https://cdn.myportfolio.com/0339aae2-6b43-4752-acc9-cadb08b44839/d09129cd-1610-4a1f-a7a0-7f3ce7ddb961_rw_1920.gif?h=ee18f147a8fe55e1cc771ae047dbeb39",
     "https://cdn.myportfolio.com/0339aae2-6b43-4752-acc9-cadb08b44839/b05162a9-9427-42a7-83d4-70809c6d5c21_rw_1920.gif?h=fb253b87fd88d2920769433e1c2a99ca"
+  ],
+  "mcdonalds-campaign": [
+    "/films/mcdonalds-campaign/campaign-hero.mp4",
+    "/films/mcdonalds-campaign/character-meal.mp4",
+    "/films/mcdonalds-campaign/mcdonalds-ksa.mp4"
+  ],
+  "adidas-al-nassr": [
+    "/films/adidas/clip-1.mp4",
+    "/films/adidas/clip-2.mp4",
+    "/films/adidas/clip-3.mp4",
+    "/films/adidas/clip-4.mp4",
+    "/films/adidas/clip-5.mp4",
+    "/films/adidas/clip-6.mp4"
   ]
 }

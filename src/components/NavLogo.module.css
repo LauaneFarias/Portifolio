@@ -1,6 +1,6 @@
 .logo {
   --logo-face: var(--color-cobalt);
-  --logo-edge: #071449;
+  --logo-edge: #000000;
   position: fixed;
   z-index: 230;
   top: max(14px, calc(var(--u) * 24));
@@ -11,7 +11,8 @@
   perspective: 500px;
   display: block;
 }
-.logo[data-tone="dark"] { --logo-face: var(--color-nav-yellow); --logo-edge: #b69a13; }
+.logo[data-tone="light"] { --logo-face: #fff; --logo-edge: #fff; }
+.logo[data-tone="dark"] { --logo-face: #000; --logo-edge: #000; }
 .solid { display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
 .layer {
   position: absolute;
@@ -28,27 +29,34 @@
 @media(prefers-reduced-motion:reduce) { .layer { transition: none; } }
 
 /* Inset arrow tile expands into the full button on hover. */
-.menuButton { --menu-ink: var(--color-cobalt); --menu-on-ink: #f5f4f0; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--menu-ink); border-radius: 0; background: transparent; color: var(--menu-ink); cursor: pointer; overflow: hidden; }
-.menuButton[data-tone="dark"] { --menu-ink: var(--color-nav-yellow); --menu-on-ink: var(--color-cobalt); }
-.menuButton::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; right: 4px; width: var(--menu-tile, 40px); border-radius: 0; background: var(--menu-ink); transition: width .4s cubic-bezier(.22,1,.36,1); }
+.menuButton { --menu-ink: var(--color-cobalt); --menu-on-ink: #000; position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--menu-ink); border-radius: 0; background: transparent; color: var(--menu-ink); cursor: pointer; overflow: hidden; }
+.menuButton[data-tone="dark"] { --menu-ink: #000; --menu-on-ink: #fff; }
+.menuButton::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; right: 4px; width: var(--menu-tile, 40px); border-radius: 0; background: var(--menu-ink); transition: width .45s cubic-bezier(.785,.135,.15,.86); }
 .menuLabel, .menuArrow { display: flex; align-items: center; justify-content: center; height: var(--menu-tile, 40px); }
-.menuLabel { min-width: 96px; padding: 0 20px; font-family: var(--font-sans), sans-serif; font-size: 13px; font-weight: 500; line-height: 1; transition: color .25s; }
-.menuArrow { width: var(--menu-tile, 40px); color: var(--menu-on-ink); }
-.menuArrow svg { transition: transform .3s ease; }
+.menuLabel { min-width: 96px; padding: 0 20px; font-family: var(--font-sans), sans-serif; font-size: 13px; font-weight: 500; line-height: 1; transition: color .45s cubic-bezier(.785,.135,.15,.86); }
+.menuArrow { width: var(--menu-tile, 40px); color: var(--menu-on-ink); overflow: hidden; }
+.menuArrow svg { transform-origin: center; }
 .menuButton:not(:disabled):hover::before,.menuButton:focus-visible::before,.menuButton[aria-expanded="true"]::before { width: calc(100% - 8px); }
 .menuButton:not(:disabled):hover .menuLabel,.menuButton:focus-visible .menuLabel,.menuButton[aria-expanded="true"] .menuLabel { color: var(--menu-on-ink); }
-.menuButton:not(:disabled):hover .menuArrow svg { transform: translate(2px,-2px); }
+.menuButton:not(:disabled):hover .menuArrow svg,.menuButton:focus-visible .menuArrow svg { animation: menuArrowSwap .45s cubic-bezier(.785,.135,.15,.86); }
+/* Arrow-fill swap: the arrow shrinks out to the right while a fresh one grows in from the left. */
+@keyframes menuArrowSwap {
+  0% { transform: translateX(0) scale(1); }
+  45% { transform: translateX(70%) scale(0); }
+  46% { transform: translateX(-170%) scale(0); }
+  100% { transform: translateX(0) scale(1); }
+}
 .menuButton[aria-expanded="true"] .menuArrow svg { transform: none; }
 .menuButton:focus-visible { outline: 2px solid var(--menu-ink); outline-offset: 4px; }
-@media(prefers-reduced-motion:reduce) { .menuButton::before,.menuLabel,.menuArrow svg { transition: none; } }
+@media(prefers-reduced-motion:reduce) { .menuButton::before,.menuLabel,.menuArrow svg { transition: none; animation: none !important; } }
 
 .menuButton:not(:disabled):active { transform: translateY(1px); }
-.menuPanel { position: absolute; right: 0; top: 100%; margin-top: 12px; width: min(280px,calc(100vw - 32px)); padding: 8px 20px; list-style: none; background: var(--color-bone); color: var(--color-cobalt); border: 1px solid color-mix(in srgb,var(--color-cobalt) 30%,transparent); box-shadow: 0 16px 36px rgb(2 17 66 / .12); }
+.menuPanel { position: absolute; right: 0; top: 100%; margin-top: 12px; width: min(280px,calc(100vw - 32px)); padding: 8px 20px; list-style: none; background: var(--color-bone); background-image: var(--noise-texture); background-repeat: repeat; background-size: 240px 240px; color: var(--color-cobalt); border: 1px solid color-mix(in srgb,var(--color-cobalt) 30%,transparent); box-shadow: 0 16px 36px rgb(0 0 0 / .12); }
 .menuItem + .menuItem { border-top: 1px solid color-mix(in srgb,var(--color-cobalt) 18%,transparent); }
 .menuLink { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding: 16px 4px; font-family: var(--font-sans),sans-serif; font-size: 18px; font-weight: 500; line-height: 1.3; text-decoration: none; }
 .menuLink svg { opacity: .55; transition: transform .2s,opacity .2s; }
 .menuLink:hover svg, .menuLink:focus-visible svg { opacity: 1; transform: translateX(4px); }
-.menuLink:hover { color: var(--color-navy); }
+.menuLink:hover, .menuLink:focus-visible { color: #fff; }
 .menuLink:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
 .menuLink:active { opacity: .65; }
 @media(prefers-reduced-motion:reduce) { .menuLink svg { transition: none; } }

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://vault.hyperiux.com/schema.json",
+  "framework": "next",
+  "router": "app",
+  "tailwind": {
+    "config": null,
+    "css": "src/app/globals.css"
+  },
+  "aliases": {
+    "components": "@/components",
+    "effects": "@/components/effects",
+    "hooks": "@/hooks",
+    "lib": "@/lib"
+  },
+  "installedEffects": {
+    "phantom-image-trail": {
+      "installedAt": "2026-12-11T08:03:59.291Z"
+    },
+    "arrow-fill-button": {
+      "installedAt": "2026-12-11T08:36:19.382Z"
+    },
+    "moss-grid": {
+      "installedAt": "2026-12-11T10:56:53.056Z"
+    }
+  }
+}

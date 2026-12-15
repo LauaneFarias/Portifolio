@@ -2,7 +2,7 @@
 .page { --index-rule: color-mix(in srgb, var(--color-cobalt) 22%, transparent); --index-chip: color-mix(in srgb, var(--color-cobalt) 7%, transparent); position: relative; isolation: isolate; min-height: 100svh; padding: clamp(110px,8vw,140px) 4vw 100px; background: var(--color-bone); color: var(--color-cobalt); }
 .eyebrow { margin: 0 0 22px; font-family: var(--font-sans); font-size: 11px; text-transform: uppercase; letter-spacing: .18em; }
 .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 36px; border-bottom: 1px solid var(--index-rule); }
-.header h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(54px,6.5vw,104px); line-height: .9; letter-spacing: -.02em; }
+.header h1 { margin: 0; font-family: var(--font-impact); font-weight: 500; font-size: clamp(40px,4.5vw,72px); line-height: .9; letter-spacing: -.055em; }
 .header h1 { text-transform: uppercase; min-width: 0; white-space: nowrap; font-variation-settings: "CNTR" 0; }
 .count { margin: 0 0 5px; font-family: var(--font-display); font-weight: 300; font-size: clamp(32px,4vw,56px); line-height: 1; }
 .layout { display: grid; grid-template-columns: minmax(150px,1fr) minmax(0,3fr); gap: 40px; padding-top: 40px; }
@@ -13,7 +13,7 @@
 .options button { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; border: 1px solid var(--index-rule); border-radius: 0; padding: 10px 12px; font: inherit; color: inherit; background: transparent; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
 .filterCount { font-size: 10px; font-variant-numeric: tabular-nums; opacity: .65; }
 .options button:hover { background: var(--index-rule); }
-.options button[aria-pressed="true"] { background: var(--color-cobalt); color: var(--color-bone); }
+.options button[aria-pressed="true"] { background: #f2f0ed; color: #000; }
 .options button:focus-visible,.card:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 5px; }
 .options button:active { transform: translateY(1px); }
 .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 48px 24px; list-style: none; padding: 0; margin: 0; }
@@ -25,10 +25,30 @@
 .media img { transition: transform .45s ease; }
 .card:hover img { transform: scale(1.025); }
 .caption { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--index-rule); }
-.caption h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(24px,2.4vw,38px); line-height: 1.1; text-transform: uppercase; }
+.caption h2 { margin: 0; font-family: var(--font-impact); font-weight: 500; font-size: clamp(24px,2.4vw,38px); line-height: 1.05; letter-spacing: -.04em; text-transform: uppercase; }
 .caption p { margin: 5px 0 0; font-family: var(--font-sans); font-size: 12px; line-height: 1.4; }
 .arrow { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border: 1px solid var(--index-rule); color: var(--color-cobalt); transition: background .2s, color .2s; }
-.card:hover .arrow,.card:focus-visible .arrow { background: var(--color-cobalt); color: var(--color-bone); }
-@media(max-width:767px) { .page { padding: 105px 5vw 64px; } .header { padding-bottom: 24px; } .header h1 { font-size: clamp(34px,8vw,58px); } .layout { grid-template-columns: minmax(0,1fr); gap: 28px; padding-top: 24px; } .filters { position: static; max-width: none; } .filters p { margin-bottom: 14px; } .options { flex-direction: row; flex-wrap: wrap; } .options button { gap: 12px; font-size: 12px; } .grid { gap: 28px 16px; } }
+.card:hover .arrow,.card:focus-visible .arrow { background: #f2f0ed; color: #000; }
+@media(max-width:767px) { .page { padding: 105px 5vw 64px; } .header { padding-bottom: 24px; } .header h1 { font-size: clamp(30px,7vw,46px); } .layout { grid-template-columns: minmax(0,1fr); gap: 28px; padding-top: 24px; } .filters { position: static; max-width: none; } .filters p { margin-bottom: 14px; } .options { flex-direction: row; flex-wrap: wrap; } .options button { gap: 12px; font-size: 12px; } .grid { gap: 28px 16px; } }
 @media(max-width:480px) { .grid { grid-template-columns: minmax(0,1fr); } .header { align-items: flex-start; } .count { font-size: 32px; padding-top: 34px; } }
 @media(prefers-reduced-motion:reduce) { .media img,.options button { transition: none; } .card:hover img { transform: none; } }
+
+/* Social media: standalone clips in a masonry-style flow, opened in a lightbox player. */
+.clipGrid { display: block; columns: 3 280px; column-gap: 24px; }
+.clipGrid > li { break-inside: avoid; margin-bottom: 24px; }
+.clip { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; text-align: left; }
+.clip .media { position: relative; overflow: hidden; background: #000; }
+.clip video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.player[open] { margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; padding: 6svh 4vw; background: #000; }
+.player video { max-width: 100%; max-height: 88svh; width: auto; height: auto; background: #000; }
+.playerClose { position: absolute; top: 24px; right: 24px; padding: 10px 18px; border: 1px solid #fff; color: #fff; background: transparent; font: 500 14px var(--font-sans); cursor: pointer; }
+/* Reels format: every social card is 9:16, cropped to fill. */
+.clipGrid { display: grid; columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.clipGrid > li { margin: 0; }
+@media (max-width: 1100px) { .clipGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .clipGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+/* Social reels grouped into small series, each with its own header. */
+.clipGroups { display: grid; gap: clamp(56px, 7vw, 96px); min-width: 0; }
+.clipGroupHeader { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.clipGroupHeader h2 { margin: 0; font: 500 clamp(22px, 2vw, 32px)/1 var(--font-sans); letter-spacing: -.04em; }
+.clipGroupHeader span { font: 400 14px var(--font-sans); opacity: .6; }

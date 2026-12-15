@@ -1,0 +1,45 @@
+.page { min-height: 100svh; background: var(--color-bone); color: var(--color-cobalt); }
+.content { display: flex; align-items: center; width: min(1600px, 100%); min-height: 100svh; margin-inline: auto; padding: clamp(96px, 11vh, 132px) max(24px, 4.2vw) clamp(20px, 3vh, 36px); background-color: #c9c5c4; background-image: var(--noise-texture); background-repeat: repeat; background-size: 240px 240px; color: #000; }
+.layout { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(36px, 5vw, 80px); align-items: start; }
+.introduction { min-width: 0; }
+.eyebrow { margin: 0 0 clamp(20px, 2vw, 30px); font: 500 12px/1.4 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; }
+.introduction h1 { max-width: 25ch; margin: 0; font: 700 clamp(30px, 2.6vw, 42px)/1.06 var(--font-sans); letter-spacing: -.055em; text-wrap: pretty; }
+.email { display: inline-flex; align-items: baseline; gap: 8px; margin-top: clamp(16px, 1.6vw, 24px); font: 500 clamp(17px, 1.45vw, 21px)/1.2 var(--font-sans); letter-spacing: -.035em; text-decoration: none; }
+.email:hover { text-decoration: underline; text-underline-offset: 5px; }
+.portrait { display: block; width: clamp(140px, 13.5vw, 200px); aspect-ratio: 4 / 5; margin-top: clamp(18px, 2vw, 28px); object-fit: cover; object-position: center 28%; }
+.availability { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; font: 400 13px/1.5 var(--font-sans); }
+.availability span { opacity: .55; }
+.formColumn { min-width: 0; padding-top: 4px; }
+.form { display: flex; flex-direction: column; gap: clamp(14px, 1.5vw, 22px); font-family: var(--font-sans); }
+.formFields { display: flex; flex-direction: column; gap: clamp(14px, 1.5vw, 22px); min-width: 0; }
+.form label { display: block; min-width: 0; font: 400 15px/1.4 var(--font-sans); }
+.form input,.form select,.form textarea { display: block; width: 100%; min-height: 50px; margin-top: 6px; border: 0; border-bottom: 1px solid color-mix(in srgb,currentColor 24%,transparent); border-radius: 0; padding: 10px 0; background: transparent; color: inherit; font: 400 clamp(16px,1.35vw,20px)/1.4 var(--font-sans); letter-spacing: -.02em; }
+.form select { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23062ba8' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 4px center; background-size: 20px; }
+.form select:invalid { color: color-mix(in srgb,currentColor 55%,transparent); }
+.form select option { color: var(--color-cobalt); background: var(--color-bone); }
+.form textarea { min-height: clamp(84px, 12vh, 112px); resize: vertical; }
+.form input::placeholder,.form textarea::placeholder { color: color-mix(in srgb,currentColor 55%,transparent); opacity: 1; }
+.form :is(input,select,textarea):focus { border-bottom-color: var(--color-cobalt); outline: 0; }
+.formBottom { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+.form button { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: space-between; gap: clamp(32px,5vw,80px); min-height: 54px; overflow: hidden; border: 1px solid #000; padding: 5px 5px 5px 20px; background: transparent; color: inherit; font: 500 15px/1 var(--font-sans); cursor: pointer; white-space: nowrap; transition: color .25s; }
+.form button::before { position: absolute; z-index: -1; top: 4px; right: 4px; bottom: 4px; width: 42px; background: #000; content: ""; transition: width .4s cubic-bezier(.22,1,.36,1); }
+.form button > span { position: relative; display: grid; place-items: center; width: 42px; height: 42px; background: transparent; color: #fff; }
+.form button:hover::before,.form button:focus-visible::before { width: calc(100% - 8px); }
+.form button:hover { color: #fff; }
+.form button:hover > span svg { transform: translate(2px,-2px); }
+.form button > span svg { transition: transform .3s ease; }
+.form button:active { transform: translateY(1px); }
+.formStatus,.replyNote { margin: 0; font: 400 13px/1.6 var(--font-sans); opacity: .7; }
+.formStatus { max-width: 55ch; }
+.formStatus a { text-decoration: underline; text-underline-offset: 3px; }
+.replyNote { margin-top: 18px; }
+.page a:focus-visible,.form :is(input,select,textarea,button):focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 4px; }
+@media(prefers-reduced-motion:reduce) { .form button,.form button::before,.form button > span svg { transition: none; } }
+@media(max-width:800px) {
+  .content { display: block; height: auto; min-height: 100svh; padding: 108px 6vw 48px; }
+  .layout { grid-template-columns: minmax(0,1fr); gap: 48px; }
+  .introduction h1 { max-width: 18ch; font-size: clamp(38px, 8vw, 60px); }
+  .portrait { width: clamp(160px, 44vw, 260px); margin-top: 28px; }
+  .formColumn { padding: 0; }
+  .formFields { gap: 24px; }
+}

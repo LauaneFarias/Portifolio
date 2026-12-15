@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import { Loader } from "@/components/Intro";
 import { Nav } from "@/components/Nav";
@@ -8,9 +7,8 @@ import { QueuedScrollReveal } from "@/components/QueuedScrollReveal";
 import { ProjectTransition } from "@/components/ProjectTransition";
 import "./globals.css";
 
-const thunder = localFont({ src: "../fonts/Thunder-VF.ttf", weight: "100 900", variable: "--font-thunder", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const wide = localFont({ src: "../fonts/42dotSans-latin.woff2", weight: "300 800", variable: "--font-42dot", display: "swap" });
+const archivo = localFont({ src: "../fonts/ArchivoBlack-Regular.ttf", weight: "900", variable: "--font-archivo", display: "swap" });
+const dmSans = localFont({ src: "../fonts/DMSans-VF.ttf", weight: "100 1000", variable: "--font-dm-sans", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Oddcelo — Motion Designer",
@@ -19,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${thunder.variable} ${inter.variable} ${wide.variable}`}>
+    <html lang="en" className={`${archivo.variable} ${dmSans.variable}`}>
       <body className="font-sans">
         <SmoothScroll />
         <QueuedScrollReveal />

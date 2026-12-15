@@ -1,114 +1,245 @@
 "use client";
 
 import { ProjectImage } from "./ProjectImage";
+import { GridLines } from "./GridLines";
 import { ProjectVideo } from "./ProjectVideo";
-import { FilmPreviewButton } from "./FilmPreviewButton";
+import { ArrowRight, Play, ChevronsRight } from "lucide-react";
 import mediaSizes from "@/lib/projectMediaSizes.json";
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, useMotionValue } from "framer-motion";
-import { type Work } from "@/lib/work";
+import { gsap, useGSAP } from "@/lib/gsap";
+
+import type { Work } from "@/lib/work";
 import { getLenis } from "@/components/SmoothScroll";
 import dynamic from "next/dynamic";
 import { useProjectTransition } from "./ProjectTransition";
 import projectMedia from "@/lib/projectMedia.json";
 import projectContent from "@/lib/projectContent.json";
-import { projectMotion } from "@/lib/projectMotion";
+import buttonStyles from "./NavLogo.module.css";
 import styles from "./ProjectPage.module.css";
 
 const FilmPlayer = dynamic(() => import("@/components/FilmPlayer").then(module => module.FilmPlayer));
 
+const TOOL_LOGOS: [RegExp, string, string?][] = [
+  [/cinema\s*4d/i, "Cinema 4D", "/images/tools/cinema4d.svg"],
+  [/after\s*effects/i, "Adobe After Effects", "/images/tools/after-effects.svg"],
+  [/illustrator/i, "Adobe Illustrator", "/images/tools/illustrator.svg"],
+  [/premiere/i, "Adobe Premiere Pro", "/images/tools/premiere-pro.svg"],
+  [/higgsfield/i, "Higgsfield", "/images/tools/higgsfield.png"],
+  [/redshift/i, "Redshift", "/images/tools/redshift.svg"],
+  [/houdini/i, "Houdini", "/images/tools/houdini.svg"],
+  [/substance/i, "Substance Painter", "/images/tools/substance-painter.svg"],
+];
+
+/** Tools named in a project's software line, with a logo where the site has one. */
+function tools(software: string) {
+  return TOOL_LOGOS.filter(([pattern]) => pattern.test(software)).map(([, name, logo]) => ({ name, logo }));
+}
+
 export function ProjectPage({ work, next }: { work: Work; next: Work }) {
   const transitionToProject = useProjectTransition();
-  const content: { source: string; role: string; description: string[]; credits: string; creditRows?: { role: string; name: string }[]; creditNote?: string; software?: string } | undefined = projectContent[work.slug as keyof typeof projectContent];
-  const [playing, setPlaying] = useState(false);
+  const content: { source: string; role: string; description: string[]; software?: string } | undefined = projectContent[work.slug as keyof typeof projectContent];
+
+  const [playing, setPlaying] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const reduce = useReducedMotion();
-  const titleArea = useRef<HTMLElement>(null);
-  const { scrollYProgress: titleProgress } = useScroll({ target: titleArea, offset: ["start start", "end start"] });
-  const titleScale = useTransform(titleProgress, [0, 1], [1, .2]);
-  const largeOpacity = useTransform(titleProgress, [.65, .95], [1, 0]);
-  const nextPreview = useRef<HTMLAnchorElement>(null);
-  const nextProgress = useMotionValue(0);
-  const [secondsLeft, setSecondsLeft] = useState(5);
+  const page = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const preview = useRef<HTMLElement>(null);
+  const [seconds, setSeconds] = useState(5);
+
   useEffect(() => {
-    const element = nextPreview.current;
-    if (!element) return;
+    const panel = preview.current;
+    if (!panel || playing !== null) return;
+    let timer: number | undefined;
+    let remaining = 5;
     let visible = false;
-    let elapsed = 0;
-    let last = performance.now();
-    let advanced = false;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    nextProgress.set(0);
-    setSecondsLeft(5);
-    const tick = () => {
-      const now = performance.now();
-      elapsed += now - last;
-      last = now;
-      nextProgress.set(Math.min(1, elapsed / 5000));
-      setSecondsLeft(Math.max(0, Math.ceil((5000 - elapsed) / 1000)));
-      if (elapsed >= 5000 && !advanced) {
-        advanced = true;
-        clearInterval(timer);
-        transitionToProject(next, element);
-      }
-    };
     const sync = () => {
-      clearInterval(timer);
-      last = performance.now();
-      if (visible && !document.hidden && !playing && !advanced) timer = setInterval(tick, 50);
+      window.clearInterval(timer);
+      if (!visible) {
+        remaining = 5;
+        setSeconds(5);
+        return;
+      }
+      if (document.hidden || !remaining) return;
+      timer = window.setInterval(() => {
+        if (document.documentElement.dataset.menu === "open") return;
+        setSeconds(--remaining);
+        if (remaining === 0) {
+          window.clearInterval(timer);
+          transitionToProject(next, panel);
+        }
+      }, 1000);
     };
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .95;
-      if (!visible) { elapsed = 0; nextProgress.set(0); setSecondsLeft(5); }
+      visible = entry.intersectionRatio >= .99;
       sync();
-    }, { threshold: [0, .95, 1] });
-    observer.observe(element);
+    }, { threshold: .99 });
+    observer.observe(panel);
     document.addEventListener("visibilitychange", sync);
-    return () => { observer.disconnect(); clearInterval(timer); document.removeEventListener("visibilitychange", sync); };
-  }, [work.slug, next, playing, nextProgress, transitionToProject]);
-  const animatedMedia = projectMedia[work.slug as keyof typeof projectMedia];
-  useEffect(() => {
-    getLenis()?.scrollTo(0, { immediate: true, force: true });
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [next, playing, transitionToProject]);
+
+  const media = projectMedia[work.slug as keyof typeof projectMedia] ??
+    [1,2,3,4].map(frame => "/project-stills/" + work.slug + "-" + frame + ".png");
+  const play = (button: HTMLElement, source = "") => {
+    opener.current = button;
+    setPlaying(source);
+  };
+  const close = () => {
+    setPlaying(null);
+    opener.current?.focus({ preventScroll: true });
+  };
+
+  useGSAP(() => {
+    const root = page.current!;
+    const strip = track.current!;
+    const lenis = getLenis();
+    lenis?.scrollTo(0, { immediate: true, force: true });
     window.scrollTo(0, 0);
     window.dispatchEvent(new Event("tone:refresh"));
-    getLenis()?.resize();
-  }, [work.slug]);
-  const play = (element: HTMLElement) => { opener.current = element; setPlaying(true); };
-  const close = () => { setPlaying(false); opener.current?.focus({ preventScroll: true }); };
-  return (
-    <main key={work.slug} className={styles.page} data-nav="light">
-      <section className={styles.journey} style={{ "--media-ratio": work.width / work.height, "--gallery-ratio": work.slug === "puma-al-hilal" ? 1 : work.width / work.height } as CSSProperties}>
-        <div className={styles.viewport}>
-          <button type="button" className={styles.cover} data-nav={work.slug === "jeph-3d-glass" ? "dark" : undefined} aria-label={`Watch ${work.client}: ${work.tag}`} onClick={e => play(e.currentTarget)}><ProjectVideo key={work.slug} work={work} cover paused={playing} className={styles.coverMedia} /></button>
-          <header ref={titleArea} className={styles.hero}>
-            <motion.div style={reduce ? undefined : { scale: titleScale, opacity: largeOpacity }}>
-              <h1><span>{work.client}</span><span>{work.tag}</span></h1>
-              <span className={styles.category}>{work.category} Motion design</span>
-            </motion.div>
-          </header>
-          <article className={styles.intro}>
-            <span className={styles.eyebrow}>Description</span>
-            <div className={styles.description}>{content?.description.length ? content.description.map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>{work.tag} — a {work.category} motion project for {work.client}.</p>}</div>
-            <div className={styles.details}>
-              <button type="button" className={styles.play} onClick={(e) => play(e.currentTarget)}><span aria-hidden="true">▶</span> Watch film <span aria-hidden="true">↗</span></button>
-              <dl><dt>Client</dt><dd>{work.client}</dd></dl>
-              <dl><dt>My role</dt><dd>{content?.role || `${work.category} Motion design`}</dd></dl>
-            </div>
-          </article>
-          <div className={styles.gallery} data-layout={work.slug === "netflix-tudum" ? "editorial" : "paired"}>
-            <FilmPreviewButton work={work} paused={playing} onPlay={play} />
-            {(animatedMedia || [1,2,3,4].map(frame => `/project-stills/${work.slug}-${frame}.png`)).map((src, index) => <motion.figure key={src} data-nav={work.slug === "jeph-3d-glass" ? "dark" : undefined} data-format={((mediaSizes as Record<string, { width: number; height: number }>)[src]?.width || 1600) / ((mediaSizes as Record<string, { width: number; height: number }>)[src]?.height || 900) < .85 ? "portrait" : "landscape"} className={`${styles.panel} ${styles.galleryPanel}`} initial={reduce ? false : { opacity: 0, y: 48 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={projectMotion}><ProjectImage src={src} alt={`${work.client} — ${work.tag}, detail ${index + 1}`} fullWidth={work.slug === "netflix-tudum" && index % 3 === 2} className={styles.media} /></motion.figure>)}
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 901px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)", () => {
+      const intro = strip.firstElementChild as HTMLElement;
+      const cue = root.querySelector<HTMLButtonElement>("[data-explore]")!;
+      const slides = Array.from(strip.querySelectorAll<HTMLElement>("[data-slide]"));
+      const nextLink = strip.lastElementChild as HTMLElement;
+      const clamp = gsap.utils.clamp(0, 1);
+      let travel = 0;
+      let centers: number[] = [];
+      const draw = () => {
+        const x = Math.min(travel, Math.max(0, -root.getBoundingClientRect().top));
+        const progress = clamp(x / Math.min(centers[0], innerWidth * .34));
+        strip.style.transform = "translate3d(" + -x + "px,0,0)";
+        intro.style.setProperty("--exit", String(progress));
+        intro.inert = progress >= .97;
+        cue.style.opacity = String(1 - clamp(progress * 3));
+        cue.inert = progress > .33;
+        slides.forEach((slide, i) => {
+          const offset = (centers[i] - x) / innerWidth;
+          const depth = Math.min(1, Math.abs(offset));
+          slide.style.setProperty("--drift", Math.max(-1, Math.min(1, offset)) * -4 + "%");
+          slide.style.setProperty("--zoom", String(1 + depth * .09));
+        });
+        nextLink.style.setProperty("--enter", String(clamp((travel - x) / innerWidth)));
+      };
+      const measure = () => {
+        travel = Math.max(0, strip.scrollWidth - innerWidth);
+        centers = slides.map(el => el.offsetLeft + el.offsetWidth / 2 - innerWidth / 2);
+        root.style.height = (travel + innerHeight) + "px";
+        getLenis()?.resize();
+        draw();
+      };
+      let tween: gsap.core.Tween | undefined;
+      const cancelSeek = () => tween?.kill();
+      const seek = (x: number) => {
+        cancelSeek();
+        const y = window.scrollY + root.getBoundingClientRect().top + Math.max(0, Math.min(travel, x));
+        const position = { y: window.scrollY };
+        tween = gsap.to(position, {
+          y, duration: .95, ease: "power3.inOut",
+          onComplete: () => { window.scrollTo(0, y); draw(); },
+          onUpdate: () => {
+            const scroller = getLenis();
+            if (scroller) scroller.scrollTo(position.y, { immediate: true });
+            else window.scrollTo(0, position.y);
+          },
+        });
+      };
+      const explore = () => {
+        const cover = slides[0];
+        seek(cover.offsetLeft + (cover.offsetWidth - root.clientWidth) / 2);
+      };
+      const focus = (event: FocusEvent) => {
+        const el = event.target as HTMLElement;
+        if (!el.matches(":focus-visible")) return;
+        const panel = el.closest<HTMLElement>("[data-slide]");
+        if (panel) seek(centers[slides.indexOf(panel)]);
+        else if (nextLink.contains(el)) seek(travel);
+        else if (intro.contains(el)) seek(0);
+      };
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(strip);
+      window.addEventListener("resize", measure);
+      window.addEventListener("scroll", draw, { passive: true });
+      window.addEventListener("wheel", cancelSeek, { passive: true });
+      window.addEventListener("touchstart", cancelSeek, { passive: true });
+      cue.addEventListener("click", explore);
+      strip.addEventListener("focusin", focus);
+      return () => {
+        cancelSeek();
+        window.removeEventListener("wheel", cancelSeek);
+        window.removeEventListener("touchstart", cancelSeek);
+        observer.disconnect();
+        window.removeEventListener("resize", measure);
+        window.removeEventListener("scroll", draw);
+        cue.removeEventListener("click", explore);
+        strip.removeEventListener("focusin", focus);
+        root.style.removeProperty("height");
+        strip.style.removeProperty("transform");
+        intro.style.removeProperty("--exit");
+        intro.inert = cue.inert = false;
+        cue.style.removeProperty("opacity");
+        nextLink.style.removeProperty("--enter");
+        slides.forEach(el => { el.style.removeProperty("--drift"); el.style.removeProperty("--zoom"); });
+      };
+    });
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from(strip.querySelectorAll("[data-in]"), {
+        opacity: 0, y: 26, duration: .85, stagger: .085, ease: "power3.out", clearProps: "opacity,transform",
+      });
+    });
+    return () => mm.revert();
+  }, { scope: page, dependencies: [work.slug], revertOnUpdate: true });
+
+  return <main data-project-story="" ref={page} className={styles.page + " noise-surface"} data-nav="light">
+    <div className={styles.stage}>
+      <GridLines cols={5} rows={4} />
+      <div ref={track} className={styles.track}>
+        <article className={styles.intro}>
+          <div data-in><h1>{work.tag}</h1></div>
+          <div className={styles.copy} data-in>
+            {content?.description.length ? content.description.map((p,i) => <p key={i}>{p}</p>) :
+              <p>{work.tag} — a {work.category} motion project for {work.client}.</p>}
+            <button type="button" className={buttonStyles.menuButton + " " + styles.play} data-tone="light" onClick={e => play(e.currentTarget)}>
+              <span className={buttonStyles.menuLabel}>Watch film</span>
+              <span className={buttonStyles.menuArrow} aria-hidden="true"><Play size={16} fill="currentColor" /></span>
+            </button>
           </div>
-          {content && <article className={styles.credits}><div><span className={styles.eyebrow}>The team</span><h2>Project credits</h2></div><div>{content.creditRows?.length ? <dl className={styles.creditRows}>{content.creditRows.map((credit, index) => <div key={index}><dt>{credit.role}</dt><dd>{credit.name}</dd></div>)}</dl> : content.credits ? <p>{content.credits}</p> : <p>{content.role}</p>}{content.creditNote && <p className={styles.creditNote}>{content.creditNote}</p>}{content.software && <><h3>Software</h3><p>{content.software}</p></>}<a href={content.source} target="_blank" rel="noreferrer">Original project & full credits ↗</a></div></article>}
-              <div className={styles.nextShell} data-nav="dark"><Link ref={nextPreview} href={`/work/${next.slug}`} className={styles.next} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); transitionToProject(next, event.currentTarget); }} aria-label={`Next project: ${next.client} — ${next.tag}`}>
-                <div className={styles.nextImage} style={{ "--next-ratio": next.width / next.height } as CSSProperties}><ProjectVideo key={next.slug} work={next} paused={playing} className={styles.media} /></div>
-                <div className={styles.nextTitle}><h2>{next.client}</h2><p>{next.tag}</p></div>
-                <div className={styles.nextAction}><span>Opening in {secondsLeft}s</span><span className={styles.nextLine}><motion.span className={styles.nextFill} style={{ scaleX: nextProgress }} /></span><span aria-hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></span></div>
-              </Link></div>
-        </div>
-      </section>
-      <AnimatePresence>{playing && <FilmPlayer work={work} onClose={close} />}</AnimatePresence>
-    </main>
-  );
+          <aside data-in>
+            <h2>Client</h2><p>{work.client}</p>
+            <h2>Services</h2><p>{content?.role || work.category + " Motion design"}</p>
+            {content?.software && <div className={styles.tools}>{tools(content.software).map(t =>
+              <img key={t.name} src={t.logo} title={t.name} alt={t.name} />)}</div>}
+          </aside>
+        </article>
+        <button className={styles.cover} data-slide="" aria-label={"Play " + work.tag + " with sound"}
+          style={{ "--ratio": work.width / work.height } as CSSProperties} onClick={e => play(e.currentTarget)}>
+          <ProjectVideo work={work} cover paused={playing !== null} className={styles.media} />
+        </button>
+        {media.map((src, i) => {
+          const size = mediaSizes[src as keyof typeof mediaSizes];
+          const ratio = size ? size.width / size.height : 16/9;
+          const video = src.endsWith(".mp4");
+          const asset = <ProjectImage src={src} alt={work.tag + ", detail " + (i+1)} fullWidth className={styles.media} />;
+          return <figure data-slide="" key={src} className={styles.slide}
+            style={{ "--ratio": ratio } as CSSProperties}>
+            {video ? <button onClick={e => play(e.currentTarget, src)} aria-label={"Play clip " + (i+1)}>{asset}<Play fill="white" /></button> : asset}
+          </figure>;
+        })}
+        <section ref={preview} className={styles.next}>
+          <ProjectVideo work={next} paused={playing !== null} className={styles.media} />
+          <h2>{next.tag}</h2>
+          <button type="button" className={styles.nextButton} onClick={() => transitionToProject(next, preview.current)}>
+            Next project <span role="timer">{seconds}s</span><ArrowRight aria-hidden="true" />
+          </button>
+        </section>
+      </div>
+      <button data-explore="" className={styles.cue}>Scroll to explore <ChevronsRight size={17} /></button>
+    </div>
+    {playing !== null && <FilmPlayer work={work} source={playing || undefined} onClose={close} />}
+  </main>;
 }

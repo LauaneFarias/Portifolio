@@ -1,7 +1,7 @@
 "use client";
 
 import Lenis from "lenis";
-import { cancelFrame, frame } from "framer-motion";
+import { gsap } from "@/lib/gsap";
 import { useEffect } from "react";
 
 let instance: Lenis | null = null;
@@ -15,11 +15,10 @@ export function SmoothScroll() {
     // Nav.goTo owns anchor animation; enabling Lenis anchors runs it twice.
     const lenis = new Lenis({ autoRaf: false, anchors: false, smoothWheel: true, lerp: 0.1 });
     instance = lenis;
-    // Advance scrolling before Motion measures its scroll-driven sections.
-    const advance = ({ timestamp }: { timestamp: number }) => lenis.raf(timestamp);
-    frame.read(advance, true);
+    const advance = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(advance);
     return () => {
-      cancelFrame(advance);
+      gsap.ticker.remove(advance);
       lenis.destroy();
       instance = null;
     };

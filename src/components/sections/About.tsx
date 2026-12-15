@@ -2,9 +2,10 @@
 
 import { GridLines } from "@/components/GridLines";
 
-import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ParticlePortrait } from "@/components/ParticlePortrait";
-import { Fragment, useEffect, useRef } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { RevealPortrait } from "@/components/RevealPortrait";
+import { Fragment, useCallback, useRef, type CSSProperties } from "react";
 import { u } from "@/lib/utils";
 
 // About: one pinned frame with the portrait in the middle while the copy on either side changes as you scroll, in the
@@ -53,16 +54,16 @@ function Split({ text, by, className, style, as: Tag = "p" }: { text: string; by
 }
 
 const creativeTools = [
-  { name: "Adobe After Effects", logo: "/images/tools/after-effects-blue-white.png" },
-  { name: "Cinema 4D", logo: "/images/tools/cinema4d-blue-white.png" },
-  { name: "Higgsfield", logo: "/images/tools/higgsfield-blue-white.png" },
-  { name: "Adobe Premiere Pro", logo: "/images/tools/premiere-pro-blue-white.png" },
-  { name: "Adobe Illustrator", logo: "/images/tools/illustrator-blue-white.png" },
+  { name: "Adobe After Effects", logo: "/images/tools/after-effects.svg" },
+  { name: "Cinema 4D", logo: "/images/tools/cinema4d.svg" },
+  { name: "Higgsfield", logo: "/images/tools/higgsfield.png" },
+  { name: "Adobe Premiere Pro", logo: "/images/tools/premiere-pro.svg" },
+  { name: "Adobe Illustrator", logo: "/images/tools/illustrator.svg" },
 ];
 
 function ToolIcons() {
   return (
-    <div className="mt-5 flex items-center gap-3">
+    <div className="mt-10 flex items-center gap-3">
       <span data-c className="flex h-6 shrink-0 items-center font-sans text-xs font-medium leading-none tracking-[0.07em]">TOOLS:</span>
     <ul aria-label="Creative tools" className="flex flex-wrap items-center gap-2">
       {creativeTools.map(tool => (
@@ -81,16 +82,16 @@ function Block({ title, body, titleLast, className }: { title: string; body: str
       as="h3"
       by="char"
       text={title}
-      className="font-display font-medium uppercase leading-[1.05] tracking-[0.07em]"
-      style={{ fontSize: "var(--type-section)", marginTop: titleLast ? `max(10px, ${u(12)})` : undefined }}
+      className="font-impact uppercase leading-[0.98] tracking-[-0.035em] whitespace-nowrap"
+      style={{ fontSize: "var(--type-section)", marginTop: titleLast ? `max(24px, ${u(32)})` : undefined }}
     />
   );
   const copy = (
     <Split
       by="word"
       text={body}
-      className="font-display font-light leading-[1.4] tracking-[0.025em]"
-      style={{ fontSize: "clamp(18px, 1.5vw, 22px)", marginTop: titleLast ? undefined : `max(8px, ${u(10)})` }}
+      className="font-sans font-normal leading-[1.45] tracking-[-0.015em]"
+      style={{ fontSize: "clamp(18px, 1.5vw, 22px)", marginTop: titleLast ? undefined : `max(20px, ${u(28)})` }}
     />
   );
   return (
@@ -121,18 +122,12 @@ function staggered(p: number, [a, b]: [number, number], i: number, n: number, re
 
 export function About() {
   const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const portrait = useRef<HTMLDivElement>(null);
   const groups = useRef<(HTMLDivElement | null)[]>([]);
   const pieces = useRef<HTMLElement[][]>([]);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: section, offset: ["start 60%", "end end"] });
-  // Routed through a JS transform so framer-motion doesn't hand it to a native ScrollTimeline (wrong range when pinned)
-  // Reveal the copy during arrival; keep only a brief hold before the next wipe.
-  const progress = useTransform(scrollYProgress, (v) => Math.min(1, v * (reduce ? 1 : 1.8 / .8)));
-  const { scrollYProgress: entrance } = useScroll({ target: section, offset: ["start end", "start start"] });
-  // Lead the section's entrance, then settle exactly into the pinned portrait position.
-  const portraitY = useTransform(entrance, (v) => `${-180 * (1 - v)}px`);
-
-  const paint = (p: number) => {
+  const paint = useCallback((p: number) => {
     const stagger = reduce ? 0 : STAGGER;
     groups.current.forEach((g, gi) => {
       const els = pieces.current[gi];
@@ -144,14 +139,19 @@ export function About() {
       // Hidden frames shouldn't be read twice or catch clicks
       g.style.visibility = els.some((el) => el.style.opacity !== "0") ? "visible" : "hidden";
     });
-  };
+  }, [reduce]);
 
-  useEffect(() => {
+  useGSAP(() => {
+    const sectionEl = section.current;
+    if (!sectionEl || !stage.current) return;
     pieces.current = groups.current.map((g) => (g ? [...g.querySelectorAll<HTMLElement>("[data-c]")] : []));
-    paint(progress.get());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useMotionValueEvent(progress, "change", paint);
+    paint(reduce ? 1 : 0);
+    if (reduce) return;
+    gsap.fromTo(stage.current, { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: sectionEl, start: "top bottom", end: "top top", scrub: true } });
+    ScrollTrigger.create({ trigger: sectionEl, start: "top 60%", end: "bottom bottom", onUpdate: self => paint(Math.min(1, self.progress * 2.25)) });
+    // Overlap: the portrait leads the section, rising over the hero before the About frame arrives.
+    if (portrait.current) gsap.fromTo(portrait.current, { y: -180 }, { y: 0, ease: "none", scrollTrigger: { trigger: sectionEl, start: "top bottom", end: "top top", scrub: true } });
+  }, { scope: section, dependencies: [paint, reduce], revertOnUpdate: true });
 
   const side = (fi: number, which: "left" | "right") => {
     const gi = fi * 2 + (which === "left" ? 0 : 1);
@@ -159,8 +159,9 @@ export function About() {
     // Desktop: either side of the portrait, as in Figma. Phone: copy above (left) and below (right) the portrait.
     const place =
       which === "left"
-        ? `left-4 right-4 top-[96px] md:left-[calc(var(--u)*60)] md:right-auto md:w-[calc(var(--u)*370)] ${fi ? "md:top-[calc(var(--u)*386)]" : "md:top-[calc(var(--u)*398)]"}`
-        : `left-4 right-4 bottom-8 md:bottom-auto md:left-[calc(var(--u)*1010)] md:right-auto md:w-[calc(var(--u)*370)] md:top-[calc(var(--u)*398)]`;
+        ? `left-4 right-4 top-[96px] md:left-[max(16px,calc(var(--u)*25))] md:right-auto md:w-[var(--about-side-width)] ${fi ? "md:top-[calc(var(--u)*386)]" : "md:top-[calc(var(--u)*398)]"}`
+        : `left-4 right-4 bottom-8 md:bottom-auto md:left-auto md:right-[max(16px,calc(var(--u)*25))] md:w-[var(--about-side-width)] md:top-[calc(var(--u)*398)]`;
+    const sideStyle = { "--about-side-width": `min(${u(370)}, calc(50vw - ${u(405)}))` } as CSSProperties;
     return (
       <div
         key={gi}
@@ -168,6 +169,7 @@ export function About() {
           groups.current[gi] = el;
         }}
         className={`absolute z-10 ${place}`}
+        style={sideStyle}
       >
         <Block {...block} />
       </div>
@@ -175,17 +177,17 @@ export function About() {
   };
 
   return (
-    <section id="about" ref={section} data-nav="light" className="relative h-[160svh] bg-bone text-cobalt motion-reduce:h-[160svh]">
-      <div className="sticky top-0 h-svh min-h-[600px] overflow-hidden">
-        <GridLines absolute />
+    <section id="about" ref={section} data-nav="light" className="relative h-[160svh] noise-surface text-cobalt motion-reduce:h-[160svh]">
+      <div ref={stage} className="sticky top-0 h-svh min-h-[600px] overflow-hidden">
+        <GridLines cols={5} rows={4} absolute />
         <div className="relative mx-auto h-full w-full max-w-[160svh] [--u:min(calc(100vw/1440),calc(100svh/900))]">
         <h2 className="sr-only">About</h2>
 
 
 
-        <motion.div aria-hidden className="about-portrait absolute left-1/2 aspect-square -translate-x-1/2" style={{ top: `max(110px, ${u(216)})`, width: `max(320px, ${u(688)})`, y: reduce ? 0 : portraitY }}>
-          <ParticlePortrait />
-        </motion.div>
+        <div ref={portrait} aria-hidden className="about-portrait absolute left-1/2 aspect-[3/4] -translate-x-1/2" style={{ top: `max(24px, ${u(24)})`, width: `min(74vw, 72svh, ${u(760)}, calc(100vw - ${u(790)}))` }}>
+          <RevealPortrait base="/about/home-portrait-cutout.png" reveal="/about/home-portrait-blindfold-cutout.png" />
+        </div>
 
         {side(0, "left")}
         {side(0, "right")}

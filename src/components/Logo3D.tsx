@@ -1,7 +1,7 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useMemo, useRef } from "react";
 import { ExtrudeGeometry, Shape, type Mesh } from "three";
 

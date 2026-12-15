@@ -2,17 +2,18 @@
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 530 / 328;
-  font-family: var(--font-display);
-  font-size: clamp(76px, 11.4vw, 164px);
-  font-weight: 650;
-  font-variation-settings: "CNTR" 100;
-  line-height: .92;
-  letter-spacing: -.025em;
+  width: 100%;
+  font-family: var(--font-impact);
+  font-size: clamp(36px, 8vw, 150px);
+  font-weight: 500;
+  line-height: .96;
+  letter-spacing: -.055em;
   text-align: center;
-  white-space: pre-line;
+  white-space: nowrap;
 }
-.face, .sliceTop, .sliceBottom { grid-area: 1 / 1; }
+.face, .sliceTop, .sliceBottom { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; }
+.sliceTop { color: #fff; }
+.sliceBottom { color: #000; -webkit-text-stroke: 1px #fff; }
 .sliceTop, .sliceBottom { visibility: hidden; pointer-events: none; }
 .sliceTop { clip-path: inset(18% 0 57%); }
 .sliceBottom { clip-path: inset(62% 0 14%); }
@@ -39,3 +40,6 @@
   .glitch .face { animation: none; }
   .sliceTop, .sliceBottom { display: none; }
 }
+
+.caret { display: inline-block; width: .08em; height: .95em; margin: 0 .04em -.08em; background: currentColor; animation: caretBlink 1s steps(1) infinite; }
+@keyframes caretBlink { 50% { opacity: 0; } }

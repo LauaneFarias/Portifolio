@@ -1,3 +1,8 @@
+// Built using Hyperiux Vault: [https://vault.hyperiux.com](https://vault.hyperiux.com)
+// Installed Effect:moss-grid
+// Installed Effect:arrow-fill-button
+// Installed Effect:phantom-image-trail
+
 # Next Creative Starter
 
 A Next.js 16 + Tailwind CSS v4 starter, pre-loaded with the libraries used for

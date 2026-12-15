@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame, useLoader, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Suspense, useEffect, useMemo, useRef } from "react";
-import type { MotionValue } from "framer-motion";
+import type { ScalarSignal } from "@/lib/ScalarSignal";
 import * as THREE from "three";
 import { poster, heroLoop, type Work } from "@/lib/work";
 
@@ -42,7 +42,7 @@ void main() {
 
 type Props = {
   tiles: Work[]; columns: number; rows: number; width: number; height: number;
-  x: MotionValue<number>; y: MotionValue<number>; dragging: { current: boolean };
+  x: ScalarSignal; y: ScalarSignal; dragging: { current: boolean };
   spotlight: { current: { x: number; y: number } };
   onOpen: (work: Work) => void; onReady: () => void;
 };

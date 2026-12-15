@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { Draggable, gsap } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { Headphones, Music2, Dumbbell, Activity } from "lucide-react";
 import styles from "./OutsideStudio.module.css";
 
@@ -34,7 +35,6 @@ export function OutsideStudio() {
   const reduce = useReducedMotion();
   const [size, setSize] = useState({ width: 800, height: 560 });
   const [positions, setPositions] = useState(tidy);
-  const [version, setVersion] = useState(0);
   const [order, setOrder] = useState(cards.map((_, i) => i));
   const [selected, setSelected] = useState<number | null>(null);
   useEffect(() => {
@@ -44,28 +44,45 @@ export function OutsideStudio() {
     observer.observe(element); return () => observer.disconnect();
   }, []);
   useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const nodes = [...element.querySelectorAll<HTMLElement>("[data-card]")];
+    gsap.set(nodes, { x: (_, target) => positions[Number(target.dataset.card)].x * size.width, y: (_, target) => positions[Number(target.dataset.card)].y * size.height, rotation: (_, target) => positions[Number(target.dataset.card)].r });
+    const instances = Draggable.create(nodes, { type: "x,y", bounds: element, inertia: false, onPress() {
+      const index = Number(this.target.dataset.card);
+      setOrder(previous => previous.map((value, i) => i === index ? Math.max(...previous) + 1 : value));
+    } });
+    return () => instances.forEach(instance => instance.kill());
+    // Draggables are created once; GSAP updates their positions in the next effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const nodes = [...element.querySelectorAll<HTMLElement>("[data-card]")];
+    nodes.forEach((node, index) => gsap.to(node, { x: positions[index].x * size.width, y: positions[index].y * size.height, rotation: positions[index].r, duration: reduce ? 0 : .45, ease: "power3.out", overwrite: true }));
+  }, [positions, size, reduce]);
+  useEffect(() => {
     if (selected !== null) dialog.current?.showModal();
   }, [selected]);
   const open = (index: number, element: HTMLElement) => { opener.current = element; setSelected(index); };
   const close = () => { dialog.current?.close(); setSelected(null); opener.current?.focus({ preventScroll: true }); };
   const arrange = (shuffle: boolean) => {
     setPositions(shuffle ? tidy.map(() => ({ x: (Math.random() - .5) * .62, y: (Math.random() - .5) * .48, r: (Math.random() - .5) * 36 })) : tidy);
-    setOrder(cards.map((_, i) => i)); setVersion(value => value + 1);
+    setOrder(cards.map((_, i) => i));
   };
   return <section className={styles.section} data-nav="dark" aria-labelledby="outside-title">
     <p className={styles.eyebrow}>Outside the studio</p>
     <h2 id="outside-title">What I do<br /><span>away from the screen.</span></h2>
     <div ref={stage} className={styles.stage}>
-      {cards.map((card, index) => <motion.figure key={`${index}-${version}`} className={styles.card}
-        drag dragConstraints={stage} dragElastic={.08} dragMomentum={false}
-        initial={false} animate={{ x: positions[index].x * size.width, y: positions[index].y * size.height, rotate: positions[index].r }}
-        transition={{ duration: reduce ? 0 : .45 }} whileDrag={{ scale: 1.04, cursor: "grabbing" }}
+      {cards.map((card, index) => <figure key={index} data-card={index} className={styles.card}
         style={{ zIndex: order[index] }}
-        onPointerDown={() => setOrder(previous => previous.map((value, i) => i === index ? Math.max(...previous) + 1 : value))}
+        onPointerDown={() => gsap.to(stage.current?.querySelector(`[data-card="${index}"]`), { scale: 1.04, duration: .18, ease: "power2.out", overwrite: true })}
+        onPointerUp={() => gsap.to(stage.current?.querySelector(`[data-card="${index}"]`), { scale: 1, duration: .25, ease: "power2.out", overwrite: true })}
         onDoubleClick={event => open(index, event.currentTarget.querySelector('button')!)}>
         <Artwork index={index} />
         <figcaption><span>{card.note}</span><button type="button" aria-label={`Closer look: ${card.title}, ${card.note}`} onPointerDown={event => event.stopPropagation()} onClick={event => open(index, event.currentTarget)}>↗</button></figcaption>
-      </motion.figure>)}
+      </figure>)}
     </div>
     <p className={styles.instructions}>Move things around. Double-click for a closer look.</p>
     <div className={styles.actions}><button onClick={() => arrange(false)}>Tidy up <span aria-hidden>↗</span></button><button onClick={() => arrange(true)}>Shuffle <span aria-hidden>↗</span></button></div>

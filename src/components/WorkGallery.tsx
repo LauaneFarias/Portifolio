@@ -3,7 +3,9 @@
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { motion, useMotionValue, useTransform, useSpring, useReducedMotion } from "framer-motion";
+import { gsap } from "@/lib/gsap";
+import { ScalarSignalValue, type ScalarSignal } from "@/lib/ScalarSignal";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { works, poster, heroLoop, type Work } from "@/lib/work";
 import { useProjectTransition } from "./ProjectTransition";
@@ -35,27 +37,42 @@ function Card({ work, onOpen }: { work: Work; onOpen: (work: Work, element: HTML
 }
 
 function Tile({ index, x, y, width, height, onOpen, onFocusTile }: {
-  index: number; x: ReturnType<typeof useMotionValue<number>>; y: ReturnType<typeof useMotionValue<number>>;
+  index: number; x: ScalarSignal; y: ScalarSignal;
   width: number; height: number; onOpen: (work: Work, element: HTMLElement) => void;
   onFocusTile: (x: number, y: number) => void;
 }) {
   const reduce = useReducedMotion();
+  const tile = useRef<HTMLDivElement>(null);
   const col = index % columns - (columns - 1) / 2;
   const row = Math.floor(index / columns) - (rows - 1) / 2;
-  const cx = useTransform(x, value => wrap(value + col * width, columns * width));
-  const cy = useTransform(y, value => wrap(value + row * height, rows * height));
-  const radius = width * 5;
-  // Centers and surface normals share the same sphere: outward-facing tiles
-  // recede together instead of overlapping as independently rotated rectangles.
-  const tx = useTransform(() => reduce ? cx.get() : precise(radius * Math.sin(cx.get() / radius)));
-  const ty = useTransform(() => reduce ? cy.get() : precise(radius * Math.sin(cy.get() / radius)));
-  const ry = useTransform(cx, value => precise(value / radius * 180 / Math.PI));
-  const rx = useTransform(cy, value => -precise(value / radius * 180 / Math.PI));
-  const tz = useTransform(() => precise(radius * (Math.cos(cx.get() / radius) * Math.cos(cy.get() / radius) - 1)));
-  return <motion.div className={styles.tile} style={{ x: tx, y: ty, width: width - 18, height: height - 18, marginLeft: -(width - 18) / 2, marginTop: -(height - 18) / 2, rotateY: reduce ? 0 : ry, rotateX: reduce ? 0 : rx, z: reduce ? 0 : tz }}
-    onFocusCapture={event => { if ((event.target as HTMLElement).matches(":focus-visible")) { onFocusTile(x.get() - cx.get(), y.get() - cy.get()); } }}>
+  const center = () => ({ x: wrap(x.get() + col * width, columns * width), y: wrap(y.get() + row * height, rows * height) });
+  useEffect(() => {
+    const el = tile.current;
+    if (!el) return;
+    const render = () => {
+      const { x: cx, y: cy } = center();
+      const radius = width * 5;
+      // Centers and surface normals share the same sphere, so tiles recede without overlapping independently.
+      gsap.set(el, {
+        x: reduce ? cx : precise(radius * Math.sin(cx / radius)),
+        y: reduce ? cy : precise(radius * Math.sin(cy / radius)),
+        width: width - 18, height: height - 18,
+        marginLeft: -(width - 18) / 2, marginTop: -(height - 18) / 2,
+        rotationY: reduce ? 0 : precise(cx / radius * 180 / Math.PI),
+        rotationX: reduce ? 0 : -precise(cy / radius * 180 / Math.PI),
+        z: reduce ? 0 : precise(radius * (Math.cos(cx / radius) * Math.cos(cy / radius) - 1)),
+        transformPerspective: radius,
+      });
+    };
+    render();
+    const offX = x.on("change", render);
+    const offY = y.on("change", render);
+    return () => { offX(); offY(); };
+  }, [x, y, col, row, width, height, reduce]);
+  return <div ref={tile} className={styles.tile}
+    onFocusCapture={event => { if ((event.target as HTMLElement).matches(":focus-visible")) { const c = center(); onFocusTile(x.get() - c.x, y.get() - c.y); } }}>
     <Card work={tiles[index]} onOpen={onOpen} />
-  </motion.div>;
+  </div>;
 }
 
 export function WorkGallery() {
@@ -66,12 +83,21 @@ export function WorkGallery() {
   const gesture = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
   const dragged = useRef(false);
   const spotlight = useRef({ x: .5, y: .5 });
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  const x = useRef(new ScalarSignalValue()).current;
+  const y = useRef(new ScalarSignalValue()).current;
+  const smoothX = useRef(new ScalarSignalValue()).current;
+  const smoothY = useRef(new ScalarSignalValue()).current;
   const reduce = useReducedMotion();
-  const smoothX = useSpring(x, { stiffness: 95, damping: 24, mass: .65 });
-  const smoothY = useSpring(y, { stiffness: 95, damping: 24, mass: .65 });
   const openProject = useProjectTransition();
+  useEffect(() => {
+    const point = { x: x.get(), y: y.get() };
+    const toX = gsap.quickTo(point, "x", { duration: reduce ? 0 : .65, ease: "power3.out", onUpdate: () => smoothX.set(point.x) });
+    const toY = gsap.quickTo(point, "y", { duration: reduce ? 0 : .65, ease: "power3.out", onUpdate: () => smoothY.set(point.y) });
+    const offX = x.on("change", toX);
+    const offY = y.on("change", toY);
+    toX(x.get()); toY(y.get());
+    return () => { offX(); offY(); gsap.killTweensOf(point); };
+  }, [x, y, smoothX, smoothY, reduce]);
   useEffect(() => {
     const resize = () => {
       const viewport = stage.current;
@@ -82,7 +108,7 @@ export function WorkGallery() {
     };
     resize(); window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
-  }, [x, y]);
+  }, []);
   useEffect(() => {
     const element = stage.current;
     if (!element) return;

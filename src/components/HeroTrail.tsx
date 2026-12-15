@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { gsap } from "@/lib/gsap";
 import { poster, works } from "@/lib/work";
 
 // Image trail after Osmo's "image trail following cursor": film stills pop in under the cursor as it moves and fade
@@ -17,8 +18,6 @@ const DRIFT = 40; // px a fading still keeps travelling
 const IDLE_MS = 2200; // autopilot takes over after this long without mouse movement
 const PILOT_STOP_MS = 900; // autopilot stills linger a little longer so its trail reads
 
-const EXPO_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
-const at = (dx = 0, dy = 0, scale = 1) => `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${scale})`;
 
 export function HeroTrail() {
   const root = useRef<HTMLDivElement>(null);
@@ -40,23 +39,20 @@ export function HeroTrail() {
     const piloting = () => performance.now() - lastMouse > IDLE_MS;
 
     // Fade out while drifting on along the direction the trail was travelling
-    const fade = ({ item, dx, dy }: (typeof live)[number]) =>
-      item.animate([{ opacity: 1, transform: at() }, { opacity: 0, transform: at(dx * DRIFT, dy * DRIFT, 0.3) }], {
-        duration: 1100,
-        easing: EXPO_OUT,
-        fill: "forwards",
-      });
+    const fade = ({ item, dx, dy }: (typeof live)[number]) => gsap.to(item, {
+      autoAlpha: 0, x: dx * DRIFT, y: dy * DRIFT, scale: .3, duration: 1.1, ease: "expo.out", overwrite: true,
+    });
     const spawn = (x: number, y: number, dx: number, dy: number) => {
       const item = items.current[next % POOL];
       next += 1;
       if (!item) return;
       const img = item.querySelector("img");
       if (img) img.src = poster(works[film++ % works.length]);
-      item.getAnimations().forEach((a) => a.cancel());
+      gsap.killTweensOf(item);
       item.style.left = `${x}px`;
       item.style.top = `${y}px`;
       item.style.zIndex = String(z++);
-      item.animate([{ opacity: 0, transform: at(0, 0, 0.6) }, { opacity: 1, transform: at() }], { duration: 450, easing: EXPO_OUT, fill: "forwards" });
+      gsap.fromTo(item, { autoAlpha: 0, xPercent: -50, yPercent: -50, x: 0, y: 0, scale: .6 }, { autoAlpha: 1, xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1, duration: .45, ease: "expo.out", overwrite: true });
       live.push({ item, at: performance.now(), dx, dy });
       if (live.length > TRAIL) fade(live.shift()!);
     };
@@ -85,15 +81,13 @@ export function HeroTrail() {
 
     // Each frame: autopilot moves the target along a looping path when the mouse rests; the eased point chases the
     // target and drops stills along its (now smooth) path.
-    let frame = 0;
     let visible = true;
-    let prev = performance.now();
-    const tick = (t: number) => {
-      const dt = Math.min(0.05, (t - prev) / 1000);
-      prev = t;
+    const tick = (t: number, deltaTime: number) => {
+      const dt = Math.min(0.05, deltaTime / 1000);
+      const now = t * 1000;
       if (visible) {
         if (piloting()) {
-          const s = t / 1000;
+          const s = now / 1000;
           target = { x: el.clientWidth * (0.5 + 0.34 * Math.sin(s * 1.1)), y: el.clientHeight * (0.5 + 0.24 * Math.sin(s * 1.7 + 1)) };
           if (!eased) eased = { ...target };
         }
@@ -103,16 +97,15 @@ export function HeroTrail() {
           step(eased.x, eased.y);
         }
       }
-      frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    gsap.ticker.add(tick);
 
     const io = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
     io.observe(area);
     area.addEventListener("pointermove", onMove);
     return () => {
       io.disconnect();
-      cancelAnimationFrame(frame);
+      gsap.ticker.remove(tick);
       window.clearInterval(sweep);
       area.removeEventListener("pointermove", onMove);
     };

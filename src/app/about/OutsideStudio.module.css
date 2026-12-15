@@ -1,12 +1,12 @@
-.section { position: relative; overflow: hidden; padding: 90px 4vw 75px; background: var(--color-cobalt); color: var(--color-bone); text-align: center; }
+.section { position: relative; overflow: hidden; padding: 90px 4vw 75px; background: #000; color: #f2f0ed; text-align: center; }
 .eyebrow { font: 11px monospace; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 24px; }
 .section h2 { position: relative; z-index: 1; font-family: var(--font-display); font-weight: 700; font-size: clamp(44px,7.5vw,112px); text-transform: uppercase; line-height: .95; }
 .section h2 span { color: #fff; }
 .stage { position: relative; width: min(100%,1080px); height: clamp(480px,49vw,670px); margin: 20px auto 35px; }
 .card { position: absolute; left: calc(50% - 120px); top: calc(50% - 158px); width: 240px; height: 316px; margin: 0; padding: 14px 14px 0; background: #f8f7f4; color: var(--color-navy); box-shadow: 0 14px 28px rgb(0 0 0 / .24); touch-action: none; cursor: grab; user-select: none; }
-.artwork { position: relative; height: 260px; overflow: hidden; background: #d5d0c6; color: #243d95; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.artwork[data-color="1"] { background: #e6d86d; color: #27387b; }
-.artwork[data-color="2"] { background: #94b9bd; color: #173c50; }
+.artwork { position: relative; height: 260px; overflow: hidden; background: #d5d0c6; color: #080809; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.artwork[data-color="1"] { background: #e6d86d; color: #080809; }
+.artwork[data-color="2"] { background: #b9b7b2; color: #080809; }
 .artwork svg { width: 100px; height: 100px; stroke-width: 1.2; }
 .artwork strong { font-family: var(--font-display); font-size: 42px; line-height: 1; text-transform: uppercase; margin-top: 12px; }
 .placeholder { position: absolute; top: 12px; left: 12px; font: 8px monospace; letter-spacing: .06em; text-transform: uppercase; }
@@ -20,7 +20,7 @@
 .section button:focus-visible { outline: 2px solid var(--color-nav-yellow); outline-offset: 4px; }
 .dialog { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100svh; max-height: none; margin: 0; padding: 32px; border: 0; background: transparent; }
 .dialog[open] { display: grid; place-items: center; }
-.dialog::backdrop { background: rgb(2 17 66 / .8); backdrop-filter: blur(8px); }
+.dialog::backdrop { background: rgb(0 0 0 / .8); backdrop-filter: blur(8px); }
 .detail { position: relative; padding: 18px; width: min(420px,85vw); background: #f8f7f4; color: var(--color-navy); box-shadow: 0 20px 80px #0006; }
 .detail .artwork { height: min(55svh,480px); }
 .detail .artwork svg { width: 150px; height: 150px; }

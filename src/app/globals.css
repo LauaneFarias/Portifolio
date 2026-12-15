@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bone: #c9c5c4;
+  --color-bone: #000000;
   --color-nav-yellow: #ffdf39;
-  --color-cobalt: #062ba8;
-  --color-navy: #021142;
-  --font-display: var(--font-thunder), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-wide: var(--font-42dot), "Arial", sans-serif;
+  --color-cobalt: #f2f0ed;
+  --color-navy: #000000;
+  --font-display: var(--font-dm-sans), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-impact: var(--font-dm-sans), system-ui, sans-serif; /* headlines: DM Sans 500, like the About "Process" title */
 }
 
 :root {
-  --font-display: var(--font-thunder), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-wide: var(--font-42dot), sans-serif;
-  --background: var(--color-bone);
+  --font-display: var(--font-dm-sans), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-impact: var(--font-dm-sans), system-ui, sans-serif; /* headlines: DM Sans 500, like the About "Process" title */
+  --noise-texture: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='2.4' intercept='-0.7'/><feFuncG type='linear' slope='2.4' intercept='-0.7'/><feFuncB type='linear' slope='2.4' intercept='-0.7'/></feComponentTransfer></filter><rect width='100%' height='100%' opacity='.12' filter='url(%23n)'/></svg>");
+  --background: #000000;
   --foreground: var(--color-cobalt);
   /* 1 design pixel on the 1440px Figma frame, capped at 1600px wide */
   --u: calc(min(100vw, 1600px) / 1440);
@@ -33,9 +34,47 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--background);
+  background-color: #000000;
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
+}
+html { background: #000000; }
+body {
+  background-image: var(--noise-texture);
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  background-attachment: fixed;
+}
+
+.noise-surface {
+  background-color: #000;
+  background-image: var(--noise-texture);
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  background-attachment: fixed;
+}
+
+.noise-grain {
+  background-image: var(--noise-texture);
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  background-attachment: fixed;
+}
+
+/* Navy is the site's black surface token; keep its grain consistent everywhere. */
+.bg-navy {
+  background-image: var(--noise-texture);
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  background-attachment: fixed;
+}
+
+/* Keep the site grain on each major surface, above its base color and behind its content. */
+[data-nav][data-nav] {
+  background-image: var(--noise-texture);
+  background-repeat: repeat;
+  background-size: 240px 240px;
+  background-attachment: fixed;
 }
 
 html.lenis, html.lenis body { height: auto; }
@@ -59,10 +98,6 @@ html.lenis, html.lenis body { height: auto; }
 
 .mirror { display: inline-block; transform: scaleX(-1); }
 
-/* Thunder is one variable font: the HC (high contrast) cut and italics are axes. Weight still comes from font-weight. */
-.thunder-hc { font-variation-settings: "CNTR" 100; }
-.thunder-italic { font-variation-settings: "ital" 14; }
-
 /* Fixed underlay menu: the page slides right to reveal the menu fixed beneath it */
 :root { --menu-w: min(460px, 86vw); --menu-ease: cubic-bezier(0.7, 0, 0.2, 1); }
 body { overflow-x: clip; }
@@ -70,7 +105,7 @@ body { overflow-x: clip; }
 .page-shell {
   position: relative;
   z-index: 10;
-  background: var(--background);
+  background: transparent;
   transition: transform 0.9s var(--menu-ease), box-shadow 0.9s var(--menu-ease);
 }
 .page-shell { transform-origin: 0 var(--menu-origin-y, 0); }
@@ -98,35 +133,6 @@ html[data-menu="open"] .menu-underlay > div {
 
 @media (prefers-reduced-motion: reduce) {
   .page-shell, .menu-underlay ul.group\/list > li, .menu-underlay > div { transition: none; }
-}
-
-/* Film grain: fixed noise layer over the whole site, jittered in steps like projected film */
-body::after {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  z-index: 100;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='2.4' intercept='-0.7'/><feFuncG type='linear' slope='2.4' intercept='-0.7'/><feFuncB type='linear' slope='2.4' intercept='-0.7'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: var(--grain-opacity, 0.22);
-  mix-blend-mode: overlay;
-  animation: grain 0.8s steps(8) infinite;
-}
-
-@keyframes grain {
-  0% { transform: translate(0, 0); }
-  12.5% { transform: translate(-6%, -9%); }
-  25% { transform: translate(-14%, 4%); }
-  37.5% { transform: translate(8%, -16%); }
-  50% { transform: translate(-4%, 14%); }
-  62.5% { transform: translate(-16%, 9%); }
-  75% { transform: translate(12%, 0); }
-  87.5% { transform: translate(2%, 12%); }
-  100% { transform: translate(-10%, -4%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after { animation: none; }
 }
 
 /* Typing caret on the hero wordmark */
@@ -171,9 +177,21 @@ body::after {
    the tone of whichever section is underneath: cobalt lines on bone, bone lines on cobalt. */
 .grid-scope { clip-path: inset(0); }
 .grid-lines { color: var(--color-cobalt); --grid-line: 0.07; --grid-cross: 0.3; }
-[data-nav="dark"] .grid-lines { color: var(--color-bone); --grid-line: 0.12; --grid-cross: 0.4; }
+#contact .grid-lines,
+[data-nav="dark"] .grid-lines { color: #f2f0ed; --grid-line: 0.12; --grid-cross: 0.4; }
 .grid-line { background: currentColor; opacity: var(--grid-line); }
-.grid-cross { opacity: var(--grid-cross); }
+.grid-line.w-px { transform: translateX(var(--grid-x, 0px)); }
+.grid-line.h-px { transform: translateY(var(--grid-y, 0px)); }
+.grid-cross {
+  opacity: var(--grid-cross);
+  transform: translate(var(--grid-x, 0px), var(--grid-y, 0px));
+}
+
+/* Global monochrome theme: black surfaces and light ink. */
+.bg-bone,.bg-cobalt { background-color: transparent !important; }
+.text-bone { color: #f2f0ed !important; }
+[class~="hover:bg-cobalt"]:hover { background-color: #f2f0ed !important; }
+[class~="hover:bg-cobalt"]:hover.text-bone { color: #000000 !important; }
 
 /* Contact hands: slow shared drift (same phase, no rotation, so the gap between the fingertips stays constant); the hold ring breathes to invite a press */
 .animate-hand-float { animation: hand-float 6s ease-in-out infinite; }
@@ -234,31 +252,15 @@ body::after {
 }
 
 .contact-dialog::backdrop {
-  background: rgb(2 17 66 / 0.24);
+  background: rgb(0 0 0 / 0.24);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
 /* Photograph-led scan effect, inspired by the supplied halftone reference. */
-.portrait-scan-photo { filter: saturate(.35) brightness(.62) contrast(1.12); }
-.portrait-scan-silhouette {
-  mask-image: url('/about/portrait.png');
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-}
 
-.portrait-scan-lines {
-  background: repeating-linear-gradient(0deg, transparent 0 3px, rgb(3 15 32 / .18) 3px 4px);
-  opacity: .4;
-}
-.portrait-scan-sweep {
-  background: linear-gradient(transparent, rgb(176 214 235 / .1), transparent);
-  animation: portrait-scan-sweep 8s linear infinite;
-}
-@keyframes portrait-scan-sweep { from { top: -10%; } to { top: 110%; } }
-@media (prefers-reduced-motion: reduce) { .portrait-scan-sweep { animation: none; display: none; } }
-
-#clients .grid-lines { color: var(--color-bone); --grid-line: 0.12; --grid-cross: 0.4; }
+#clients .grid-lines { color: #000; --grid-line: 0.12; --grid-cross: 0.4; }
+#work .grid-lines { color: #000; --grid-line: 0.12; --grid-cross: 0.4; }
 
 .collaborator-track { animation: collaborator-drift 36s linear infinite; }
 .collaborator-track-reverse { animation-direction: reverse; animation-duration: 42s; }
@@ -270,14 +272,14 @@ body::after {
   .collaborator-track > ul[aria-hidden="true"] { display: none; }
 }
 
-#clients .collaborators-panel .grid-lines { color: var(--color-cobalt); --grid-line: 0.1; --grid-cross: 0.3; }
+#clients .collaborators-panel .grid-lines { color: #fff; --grid-line: 0.1; --grid-cross: 0.3; }
 
 /* Resolve font aliases on the body, after Next's font variables are inherited. */
 body {
-  --font-display: var(--font-thunder), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-wide: var(--font-42dot), Arial, sans-serif;
+  --font-display: var(--font-dm-sans), system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-impact: var(--font-dm-sans), system-ui, sans-serif; /* headlines: DM Sans 500, like the About "Process" title */
 }
-.font-display { font-family: var(--font-thunder), "Arial Narrow", sans-serif; }
-.font-sans { font-family: var(--font-inter), system-ui, sans-serif; }
-.font-wide { font-family: var(--font-42dot), Arial, sans-serif; }
+.font-display, .font-sans { font-family: var(--font-dm-sans), system-ui, sans-serif; }
+.font-impact { font-family: var(--font-dm-sans), system-ui, sans-serif; font-weight: 500; letter-spacing: -.06em; }
+.font-wordmark { font-family: var(--font-archivo), sans-serif; font-weight: 900; }

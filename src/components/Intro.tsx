@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { getLenis } from "@/components/SmoothScroll";
@@ -50,6 +51,10 @@ export function Loader() {
   const reduce = useReducedMotion();
   const [phase, setPhase] = useState<"checking" | "loading" | "leaving" | "gone">("checking");
   const [placement, setPlacement] = useState<{ width: number; height: number; x: number; y: number; targetY: number; scale: number } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const logo = useRef<HTMLDivElement>(null);
+  const background = useRef<HTMLDivElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const measure = () => {
       const unit = Math.min(window.innerWidth, 1600) / 1440;
@@ -80,13 +85,25 @@ export function Loader() {
     root.style.overflow = "hidden";
     const stop = setTimeout(() => getLenis()?.stop(), 0);
     const leave = setTimeout(() => setPhase("leaving"), 4900);
-    const done = setTimeout(() => setPhase("gone"), 5900);
     return () => {
-      [stop, leave, done].forEach(clearTimeout);
+      [stop, leave].forEach(clearTimeout);
       root.style.overflow = "";
       getLenis()?.start();
     };
   }, [reduce]);
+  useGSAP(() => {
+    if (!placement || !logo.current || !background.current || !progress.current) return;
+    if (phase === "loading") {
+      gsap.fromTo(background.current, { opacity: 0 }, { opacity: 1, duration: .85, ease: "power2.out" });
+      gsap.fromTo(logo.current, { opacity: 0, x: placement.x, y: placement.y, scale: 1 }, { opacity: 1, x: placement.x, y: placement.y, scale: 1, duration: .6, ease: "power3.out" });
+      gsap.fromTo(progress.current, { scaleX: 0 }, { scaleX: 1, duration: 4.7, ease: "power2.inOut" });
+    }
+    if (phase === "leaving") {
+      gsap.timeline({ onComplete: finish })
+        .to(logo.current, { y: placement.targetY, scale: placement.scale, duration: .95, ease: "power3.inOut" }, 0)
+        .to(background.current, { opacity: 0, duration: .85, ease: "power2.out" }, 0);
+    }
+  }, { scope: root, dependencies: [phase, placement], revertOnUpdate: false });
   const finish = () => {
     rememberIntro();
     document.documentElement.style.overflow = "";
@@ -94,24 +111,14 @@ export function Loader() {
     setPhase("gone");
     announce("intro", INTRO_DONE);
   };
-  return <AnimatePresence onExitComplete={finish}>
-    {(phase === "loading" || phase === "leaving") && <motion.div key="loader" aria-hidden
-      className="fixed inset-0 z-[240] pointer-events-none"
-      exit={{ opacity: 0, transition: { duration: .15 } }}>
-      <motion.div className="absolute inset-0 bg-linear-to-b from-navy to-cobalt"
-        animate={{ opacity: phase === "leaving" ? 0 : 1 }} transition={{ duration: .85 }} />
-      {placement && <motion.div className="absolute left-0 top-0"
-        style={{ width: placement.width, height: placement.height, transformOrigin: "50% 50%" }}
-        initial={{ opacity: 0, x: placement.x, y: placement.y, scale: 1 }}
-        animate={{ opacity: 1, x: placement.x, y: phase === "leaving" ? placement.targetY : placement.y, scale: phase === "leaving" ? placement.scale : 1 }}
-        transition={{ duration: phase === "leaving" ? .95 : .6, ease: [.76, 0, .24, 1] }}>
-        <Logo3D />
-      </motion.div>}
-      <div style={{ opacity: phase === "leaving" ? 0 : 1 }} className="absolute bottom-[12svh] left-1/2 h-px w-32 -translate-x-1/2 overflow-hidden bg-bone/20">
-        <motion.div className="h-full origin-left bg-bone" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 4.7, ease: [.65, 0, .35, 1] }} />
-      </div>
-    </motion.div>}
-  </AnimatePresence>;
+  if (phase === "checking" || phase === "gone") return null;
+  return <div ref={root} aria-hidden className="fixed inset-0 z-[240] pointer-events-none">
+    <div ref={background} className="absolute inset-0 noise-surface" />
+    {placement && <div ref={logo} className="absolute left-0 top-0" style={{ width: placement.width, height: placement.height, transformOrigin: "50% 50%" }}><Logo3D /></div>}
+    <div style={{ backgroundColor: "rgb(242 240 237 / 0.2)" }} className="absolute bottom-[12svh] left-1/2 h-px w-32 -translate-x-1/2 overflow-hidden">
+      <div ref={progress} style={{ backgroundColor: "#f2f0ed" }} className="h-full origin-left" />
+    </div>
+  </div>;
 }
 
 
@@ -138,21 +145,12 @@ export function TypedWordmark({ glyphs, style }: { glyphs: Glyph[]; style: React
       announce("heroTyped", HERO_TYPED);
       return;
     }
-    let i = 0;
-    let hideCaret: ReturnType<typeof setTimeout>;
-    const type = setInterval(() => {
-      i += 1;
-      setCount(i);
-      if (i >= glyphs.length) {
-        clearInterval(type);
-        announce("heroTyped", HERO_TYPED);
-        hideCaret = setTimeout(() => setCaret(false), 1400);
-      }
-    }, 130);
-    return () => {
-      clearInterval(type);
-      clearTimeout(hideCaret);
-    };
+    const state = { count: 0 };
+    const typing = gsap.to(state, { count: glyphs.length, duration: glyphs.length * .13, ease: "none", snap: { count: 1 }, onUpdate: () => setCount(state.count), onComplete: () => {
+      announce("heroTyped", HERO_TYPED);
+      gsap.delayedCall(1.4, () => setCaret(false));
+    } });
+    return () => { typing.kill(); gsap.killTweensOf(state); };
   }, [ready, reduce, glyphs.length]);
 
   // Resting glyph widths, re-measured when fonts load or the viewport (and so the type size) changes.
@@ -169,7 +167,8 @@ export function TypedWordmark({ glyphs, style }: { glyphs: Glyph[]; style: React
 
   const flip = (i: number) => {
     if (reduce || count < glyphs.length) return;
-    setFlipped((f) => f.map((v, j) => (j === i ? !v : v)));
+    const next = !flipped[i];
+    setFlipped((f) => f.map((v, j) => (j === i ? next : v)));
     clearTimeout(timers.current[i]);
     timers.current[i] = setTimeout(() => setFlipped((f) => f.map((v, j) => (j === i ? false : v))), 1800);
   };
@@ -191,7 +190,7 @@ export function TypedWordmark({ glyphs, style }: { glyphs: Glyph[]; style: React
               ref={(el) => {
                 glyphRefs.current[i] = el;
               }}
-              className="text-gradient-ink inline-block transition-[font-weight] duration-500 ease-out"
+              className="text-gradient-ink inline-block"
               style={{ transform: g.transform, fontWeight: weight, visibility: i < count ? "visible" : "hidden", ...glyphVariation(g) }}
             >
               {g.char}
@@ -213,14 +212,15 @@ export function TypedWordmark({ glyphs, style }: { glyphs: Glyph[]; style: React
 export function AfterTyping({ children, className, delay = 0, y = 24 }: { children: React.ReactNode; className?: string; delay?: number; y?: number }) {
   const typed = useFlag("heroTyped", HERO_TYPED);
   const reduce = useReducedMotion();
+  const element = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    if (!element.current) return;
+    gsap.fromTo(element.current, { autoAlpha: typed || reduce ? 1 : 0, y: typed || reduce ? 0 : y }, { autoAlpha: typed || reduce ? 1 : 0, y: typed || reduce ? 0 : y, duration: 0 });
+    if (typed && !reduce) gsap.fromTo(element.current, { autoAlpha: 0, y }, { autoAlpha: 1, y: 0, duration: .9, delay, ease: "power3.out", overwrite: true });
+  }, { scope: element, dependencies: [typed, reduce, delay, y], revertOnUpdate: false });
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      animate={typed ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay }}
-    >
+    <div ref={element} className={className} style={!typed && !reduce ? { opacity: 0, visibility: "hidden", transform: `translateY(${y}px)` } : undefined}>
       {children}
-    </motion.div>
+    </div>
   );
 }

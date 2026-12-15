@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none">
+  <defs>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .16"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <path fill="#080808" d="M0 0h1920v1080H0z"/>
+  <path fill="#fff" filter="url(#grain)" opacity=".16" d="M0 0h1920v1080H0z"/>
+  <g stroke="#FFC72C" stroke-linecap="round" stroke-width="42">
+    <path d="M740 570c34-180 82-270 145-270s111 90 145 270"/>
+    <path d="M890 570c34-180 82-270 145-270s111 90 145 270"/>
+  </g>
+  <path stroke="#F2F0ED" stroke-opacity=".2" d="M128 830h1664"/>
+  <text x="128" y="900" fill="#F2F0ED" font-family="Arial, sans-serif" font-size="28" letter-spacing="8">MCDONALD’S · JJK CAMPAIGN</text>
+  <text x="128" y="970" fill="#F2F0ED" fill-opacity=".56" font-family="Arial, sans-serif" font-size="18" letter-spacing="5">JUJUTSU KAISEN</text>
+</svg>

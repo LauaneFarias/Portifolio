@@ -1,10 +1,10 @@
 /* Continuous dome surface: square tiles, consistent gutters and outward normals. */
-.page { position: relative; height: 100svh; overflow: hidden; background: #050505; color: var(--color-bone); }
+.page { position: relative; height: 100svh; overflow: hidden; background: #000; background-image: var(--noise-texture); background-repeat: repeat; background-size: 240px 240px; background-attachment: fixed; color: #f2f0ed; }
 .stage { position: absolute; inset: 0; overflow: hidden; perspective: 2400px; touch-action: none; cursor: grab; user-select: none; }
 .stage:active { cursor: grabbing; }
 .world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .tile { position: absolute; top: 0; left: 0; transform-style: preserve-3d; }
-.card { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; background: #050505; color: white; cursor: inherit; border-radius: 12px; }
+.card { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; background-image: var(--noise-texture); background-repeat: repeat; background-size: 240px 240px; background-attachment: fixed; color: white; cursor: inherit; border-radius: 12px; }
 .card img,.card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%,rgb(0 0 0 / .72)); pointer-events: none; }
 .caption { position: absolute; z-index: 1; bottom: 0; inset-inline: 0; display: flex; justify-content: space-between; align-items: end; gap: 16px; padding: 20px; }
@@ -22,6 +22,6 @@
 
 .surface { position: absolute; inset: 0; }
 .keyboardProjects { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.keyboardProjects:focus-within { z-index: 10; inset: 100px 24px 50px; width: auto; height: auto; overflow: auto; clip-path: none; background: #050505; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 24px; }
+.keyboardProjects:focus-within { z-index: 10; inset: 100px 24px 50px; width: auto; height: auto; overflow: auto; clip-path: none; background: #000; background-image: var(--noise-texture); background-repeat: repeat; background-size: 240px 240px; background-attachment: fixed; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 24px; }
 .keyboardProjects a { padding: 24px; border: 1px solid currentColor; }
 .keyboardProjects a:focus-visible { outline: 2px solid var(--color-nav-yellow); color: var(--color-nav-yellow); }

@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   distDir: ".next.nosync",
   // Hide the floating "N" dev badge (errors still open the overlay). Dev-only; never shown in production.
   devIndicators: false,
+  // The dev server kept climbing to ~6 GB and pinning every core while idle, then restarting itself.
+  // Turbopack's on-disk dev cache was the likely culprit, so it is turned off here.
+  experimental: { turbopackFileSystemCacheForDev: false },
 };
 
 export default nextConfig;

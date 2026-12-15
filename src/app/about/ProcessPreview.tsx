@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import styles from "./about.module.css";
 
 export function ProcessPreview({ slug, label }: { slug: string; label: string }) {

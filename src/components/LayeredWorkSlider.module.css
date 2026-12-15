@@ -1,6 +1,6 @@
-.page { position: relative; isolation: isolate; height: 100svh; overflow: hidden; background: #101010; color: #fff; touch-action: none; user-select: none; }
+.page { position: relative; isolation: isolate; height: 100svh; overflow: hidden; background: #000; background-image: var(--noise-texture); background-repeat: repeat; background-size: 240px 240px; background-attachment: fixed; color: #fff; touch-action: none; user-select: none; }
 .backdrop { position: absolute; inset: 0; pointer-events: none; }
-.backdrop img,.backdrop video { width: 100%; height: 100%; object-fit: cover; filter: blur(6px); transform: scale(1.025); }
+.backdrop img,.backdrop video { width: 100%; height: 100%; object-fit: cover; }
 .backdrop video { position: absolute; inset: 0; }
 .shade { position: absolute; z-index: 100000; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgb(0 0 0 / .42),rgb(0 0 0 / .22) 30%,rgb(0 0 0 / .36) 60%,rgb(0 0 0 / .45)); }
 .counter,.titles,.previewSlot,.hint { position: absolute; z-index: 100001; }
@@ -19,14 +19,14 @@
 .previewSlot { left: 50%; top: 70%; aspect-ratio: 16 / 9; width: min(clamp(253px,26.5vw,414px),46svh); transform: translateX(-50%); overflow: hidden; border-radius: 10px; }
 .previewCard { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; }
 .previewCard a { display: block; height: 100%; }
-.previewCard { background: #101010; }
+.previewCard { background: #000; background-image: var(--noise-texture); background-repeat: repeat; background-size: 240px 240px; background-attachment: fixed; }
 .previewCard img,.previewCard video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .previewCard video { pointer-events: none; }
  .projectCursor { position: absolute; left: 0; top: 0; z-index: 100002; pointer-events: none; }
-.cursorRing { position: relative; display: grid; place-items: center; width: 110px; height: 110px; transform: translate(-50%,-50%); border: 1px solid rgb(255 255 255 / .7); border-radius: 50%; background: rgb(2 17 66 / .12); }
+.cursorRing { position: relative; display: grid; place-items: center; width: 110px; height: 110px; transform: translate(-50%,-50%); border: 1px solid rgb(255 255 255 / .7); border-radius: 50%; background: rgb(0 0 0 / .12); }
 .cursorRing img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cursorPulse { position: absolute; inset: 0; border: 1px solid rgb(255 255 255 / .5); border-radius: 50%; animation: projectPulse 2s ease-out infinite; }
-.cursorText { position: relative; font-family: var(--font-display); font-weight: 300; font-size: 23px; color: var(--color-bone); text-shadow: 0 1px 6px rgb(0 0 0 / .3); }
+.cursorText { position: relative; font-family: var(--font-display); font-weight: 300; font-size: 23px; color: #f2f0ed; text-shadow: 0 1px 6px rgb(0 0 0 / .3); }
 @keyframes projectPulse { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.35); opacity: 0; } }
 @media(hover:hover) and (pointer:fine) { .previewCard a { cursor: none; } }
 .hint { bottom: 38px; left: 26px; font: 10px monospace; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
@@ -38,10 +38,10 @@
 
 .eyesPage { background: var(--color-bone); color: var(--color-cobalt); }
 .eyesBackdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.eyesBackdrop img,.eyesBackdrop video { width: 100%; height: 100%; object-fit: cover; opacity: .3; mix-blend-mode: multiply; }
+.eyesBackdrop img,.eyesBackdrop video { width: 100%; height: 100%; object-fit: cover; }
 .eyesBackdrop span { position: absolute; inset: 0; background: linear-gradient(180deg,var(--color-bone),transparent 30%,transparent 65%,var(--color-bone)); }
 .workLabel { position: absolute; top: 17%; left: 0; width: 100%; text-align: center; font: 12px monospace; letter-spacing: .12em; text-transform: uppercase; }
-.eyesPage .track { background: #002bbd30; }
+.eyesPage .track { background: rgb(0 0 0 / .19); }
 .eyesPage .track i { background: currentColor; }
 .eyesPage .previewSlot { top: 59%; width: min(37vw,52svh); }
 .eyesPage .titles { top: 36%; }

@@ -3,13 +3,14 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { Suspense, useMemo, useEffect, useRef, useState } from "react";
-import { type MotionValue, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import type { ScalarSignal } from "@/lib/ScalarSignal";
 import { Bone, MeshPhysicalMaterial, Quaternion, SkinnedMesh, Vector3 } from "three";
 import { smoothSkin } from "@/lib/smoothSkin";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
 // WRAD ARMS by wriks, CC0. Keep the original skin weights and animate the actual bones.
-function Arms({ progress, popup, reduced }: { progress: MotionValue<number>; popup: boolean; reduced: boolean }) {
+function Arms({ progress, popup, reduced }: { progress: ScalarSignal; popup: boolean; reduced: boolean }) {
   const { scene } = useGLTF("/models/wrad-arms/arms.glb");
   const rig = useMemo(() => {
     const model = clone(scene);
@@ -75,7 +76,7 @@ function Arms({ progress, popup, reduced }: { progress: MotionValue<number>; pop
   return <primitive object={rig.model} />;
 }
 
-export default function ContactArms({ progress, popup = false }: { progress: MotionValue<number>; popup?: boolean }) {
+export default function ContactArms({ progress, popup = false }: { progress: ScalarSignal; popup?: boolean }) {
   const reduced = !!useReducedMotion();
   const container = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);

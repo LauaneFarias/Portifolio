@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { gsap } from "@/lib/gsap";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import * as THREE from "three";
 import { preview, poster, type Work } from "@/lib/work";
 
@@ -31,7 +32,7 @@ export function WorkCarousel({ items, onPlay }: { items: Work[]; onPlay: (work: 
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
     camera.position.z = 10;
     let width = 1, height = 1, cardWidth = 1;
-    let frame = 0, disposed = false, last = performance.now(), lastActive = -1;
+    let disposed = false, lastActive = -1, tickerActive = false;
     const loader = new THREE.TextureLoader();
     // Repeated slots make the two-project filter loop as smoothly as the full collection.
     const slots = Array.from({ length: 5 }, (_, index) => {
@@ -74,8 +75,7 @@ export function WorkCarousel({ items, onPlay }: { items: Work[]; onPlay: (work: 
       slots.forEach(({material}) => { material.uniforms.viewport.value=width; material.uniforms.card.value.set(cardWidth,height*.84); });
     };
     const observer = new ResizeObserver(resize); observer.observe(hostElement); resize();
-    let inView = true;
-    const visibility = new IntersectionObserver(([entry]) => { inView=entry.isIntersecting; }); visibility.observe(hostElement);
+    let inView = false;
     const load = (slot: typeof slots[number], logical: number) => {
       if (slot.logical === logical) return;
       slot.logical=logical; slot.video?.pause(); if(slot.video){slot.video.removeAttribute("src");slot.video.load();} slot.texture?.dispose();
@@ -90,8 +90,8 @@ export function WorkCarousel({ items, onPlay }: { items: Work[]; onPlay: (work: 
       }
       slot.material.uniforms.map.value=slot.texture;
     };
-    const tick = (now: number) => {
-      const dt=Math.min((now-last)/1000,.05); last=now;
+    const tick = (_time: number, deltaTime: number) => {
+      const dt=Math.min(deltaTime/1000,.05);
       const old=position.current;
       position.current=reduce?target.current:THREE.MathUtils.damp(position.current,target.current,pointer.current?22:9,dt);
       const speed=(position.current-old)/Math.max(dt,.001);
@@ -106,10 +106,15 @@ export function WorkCarousel({ items, onPlay }: { items: Work[]; onPlay: (work: 
         if(slot.video){if(inView&&slot.mesh.visible&&slot.video.paused)slot.video.play().catch(()=>{});else if(!inView||!slot.mesh.visible)slot.video.pause();}
       });
       if(inView)renderer.render(scene,camera);
-      frame=requestAnimationFrame(tick);
+      // GSAP's shared ticker keeps the carousel on the same clock as the rest of the site.
     };
-    frame=requestAnimationFrame(tick);
-    return () => { disposed=true; cancelAnimationFrame(frame);observer.disconnect();visibility.disconnect();slots.forEach(s=>{s.video?.pause();if(s.video){s.video.removeAttribute("src");s.video.load();}s.texture?.dispose();s.geometry.dispose();s.material.dispose();});renderer.dispose(); };
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView && !tickerActive) { tickerActive = true; gsap.ticker.add(tick); }
+      else if (!inView && tickerActive) { tickerActive = false; gsap.ticker.remove(tick); }
+    });
+    visibility.observe(hostElement);
+    return () => { disposed=true; if (tickerActive) gsap.ticker.remove(tick);observer.disconnect();visibility.disconnect();slots.forEach(s=>{s.video?.pause();if(s.video){s.video.removeAttribute("src");s.video.load();}s.texture?.dispose();s.geometry.dispose();s.material.dispose();});renderer.dispose(); };
   }, [items, reduce]);
 
   return <div role="region" aria-roledescription="carousel" aria-label="Project films" className="relative flex h-full min-h-0 flex-col">

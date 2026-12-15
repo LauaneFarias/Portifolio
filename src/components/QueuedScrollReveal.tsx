@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { gsap } from "@/lib/gsap";
 
 /** One shared, bounded queue keeps reveal timing consistent across responsive layouts. */
 export function QueuedScrollReveal() {
@@ -8,12 +9,12 @@ export function QueuedScrollReveal() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const registered = new Set<HTMLElement>();
     const timers = new Map<HTMLElement, ReturnType<typeof setTimeout>>();
-    const animations = new Map<HTMLElement, Animation>();
+    const animations = new Map<HTMLElement, gsap.core.Tween>();
     let next = 0;
     const finish = (el: HTMLElement) => {
       clearTimeout(timers.get(el)); timers.delete(el);
       el.dataset.revealState = "shown";
-      animations.get(el)?.cancel(); animations.delete(el);
+      animations.get(el)?.kill(); animations.delete(el);
     };
     const observer = new IntersectionObserver((entries) => {
       const entering = entries.filter((entry) => entry.isIntersecting)
@@ -35,12 +36,8 @@ export function QueuedScrollReveal() {
         timers.set(el, setTimeout(() => {
           timers.delete(el);
           if (!el.isConnected) return;
-          const animation = el.animate([
-            { opacity: 0, translate: "0 28px" },
-            { opacity: 1, translate: "0 0" },
-          ], { duration: 700, easing: "cubic-bezier(0.22,1,0.36,1)", fill: "both" });
+          const animation = gsap.fromTo(el, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .7, ease: "power3.out", onComplete: () => finish(el) });
           animations.set(el, animation);
-          animation.onfinish = () => finish(el);
           observer.unobserve(el);
         }, delay));
       }

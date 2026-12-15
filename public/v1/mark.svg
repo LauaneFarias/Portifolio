@@ -2,8 +2,8 @@
 <path id="Union" d="M38.5801 6.64844L33.9326 8.19238V32.3271L27.0547 39.2051V10.4775L22.4688 12.001V43.3311L19.3203 46.9287V47L19.2891 46.9639L19.2588 47V46.9287L16.1104 43.3311V12.001L11.5244 10.4775V39.2051L4.64648 32.3271V8.19238L0 6.64844L0.0605469 0L19.2891 6.40918L38.5186 0L38.5801 6.64844Z" fill="url(#paint0_linear_0_4)"/>
 <defs>
 <linearGradient id="paint0_linear_0_4" x1="19.29" y1="0" x2="19.29" y2="47" gradientUnits="userSpaceOnUse">
-<stop stop-color="#062BA8"/>
-<stop offset="1" stop-color="#021142"/>
+<stop stop-color="#080809"/>
+<stop offset="1" stop-color="#000000"/>
 </linearGradient>
 </defs>
 </svg>

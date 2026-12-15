@@ -5,7 +5,7 @@
   "description": "Next.js + Tailwind starter pre-loaded with the animation/3D libraries (GSAP, OGL, Three, Lenis, Framer Motion, Radix).",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },

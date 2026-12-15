@@ -38,6 +38,5 @@ Open http://localhost:3000.
 
 ## Notes
 - `cn()` helper is in `src/lib/utils.ts`.
-- `next.config.ts` sets `distDir: ".next.nosync"` so the build dir isn't broken
-  by iCloud sync (relevant if you keep projects in `~/Desktop`). Remove it if
-  not needed.
+- Netlify builds use `.next` to match the publish directory. Local builds use
+  `.next.nosync` to keep build files out of iCloud sync.

@@ -77,8 +77,8 @@ export function OutsideStudio() {
     <div ref={stage} className={styles.stage}>
       {cards.map((card, index) => <figure key={index} data-card={index} className={styles.card}
         style={{ zIndex: order[index] }}
-        onPointerDown={() => gsap.to(stage.current?.querySelector(`[data-card="${index}"]`), { scale: 1.04, duration: .18, ease: "power2.out", overwrite: true })}
-        onPointerUp={() => gsap.to(stage.current?.querySelector(`[data-card="${index}"]`), { scale: 1, duration: .25, ease: "power2.out", overwrite: true })}
+        onPointerDown={event => gsap.to(event.currentTarget, { scale: 1.04, duration: .18, ease: "power2.out", overwrite: true })}
+        onPointerUp={event => gsap.to(event.currentTarget, { scale: 1, duration: .25, ease: "power2.out", overwrite: true })}
         onDoubleClick={event => open(index, event.currentTarget.querySelector('button')!)}>
         <Artwork index={index} />
         <figcaption><span>{card.note}</span><button type="button" aria-label={`Closer look: ${card.title}, ${card.note}`} onPointerDown={event => event.stopPropagation()} onClick={event => open(index, event.currentTarget)}>↗</button></figcaption>
